@@ -285,6 +285,65 @@ class ArcadeSynth {
       osc.stop(now + idx * noteDuration + 0.4);
     });
   }
+
+  playCorruptedStatic() {
+    if (!soundEnabled) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const duration = 0.8;
+    const bufferSize = this.ctx.sampleRate * duration;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    
+    for (let i = 0; i < bufferSize; i++) {
+      if (Math.random() < 0.15) {
+        data[i] = 0;
+      } else {
+        data[i] = (Math.random() * 2 - 1) * 0.35;
+      }
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(800, now);
+    filter.frequency.linearRampToValueAtTime(1400, now + 0.2);
+    filter.frequency.setValueAtTime(250, now + 0.3);
+    filter.frequency.exponentialRampToValueAtTime(3500, now + 0.8);
+    filter.Q.setValueAtTime(6.0, now);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.4, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterVolume);
+
+    const osc = this.ctx.createOscillator();
+    const oscGain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(90, now);
+    osc.frequency.setValueAtTime(950, now + 0.15);
+    osc.frequency.setValueAtTime(45, now + 0.3);
+    osc.frequency.exponentialRampToValueAtTime(750, now + 0.6);
+
+    oscGain.gain.setValueAtTime(0.12, now);
+    oscGain.gain.setValueAtTime(0.04, now + 0.3);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(oscGain);
+    oscGain.connect(this.masterVolume);
+
+    noise.start();
+    osc.start();
+    noise.stop(now + duration);
+    osc.stop(now + duration);
+  }
 }
 
 const synth = new ArcadeSynth();
@@ -427,6 +486,11 @@ let fxEngine;
 
 // --- DOM References ---
 const btnLeaderboard = document.getElementById('btn-leaderboard');
+const bribeBanner = document.getElementById('bribe-banner');
+const tosOverlay = document.getElementById('tos-overlay');
+const btnBribeAccept = document.getElementById('btn-bribe-accept');
+const btnBribeDecline = document.getElementById('btn-bribe-decline');
+const btnTosDismiss = document.getElementById('btn-tos-dismiss');
 const btnSound = document.getElementById('btn-sound');
 const btnCrt = document.getElementById('btn-crt');
 const soundIconOn = document.getElementById('sound-icon-on');
@@ -501,6 +565,11 @@ function initGame() {
   btnChoiceHuman.addEventListener('click', () => makeChoice(false)); // isSlop = false
   btnChoiceSlop.addEventListener('click', () => makeChoice(true)); // isSlop = true
 
+  // Bribe / TOS listeners
+  btnBribeAccept.addEventListener('click', acceptBribe);
+  btnBribeDecline.addEventListener('click', declineBribe);
+  btnTosDismiss.addEventListener('click', dismissTos);
+
   // Next round
   btnNextRound.addEventListener('click', () => {
     synth.playClick();
@@ -549,14 +618,14 @@ function updateStatsDisplay() {
 }
 
 function updateLivesDisplay() {
-  const disks = livesContainer.querySelectorAll('.life-disk');
-  disks.forEach((disk, idx) => {
-    if (idx < lives) {
-      disk.classList.add('active');
-    } else {
-      disk.classList.remove('active');
-    }
-  });
+  livesContainer.innerHTML = '';
+  for (let i = 0; i < Math.max(3, lives); i++) {
+    const span = document.createElement('span');
+    span.className = i < lives ? 'life-disk active' : 'life-disk';
+    span.dataset.index = i;
+    span.textContent = '💾';
+    livesContainer.appendChild(span);
+  }
 }
 
 // Toggle Sound
@@ -683,6 +752,9 @@ function stopSpinning() {
   // Enable choice options
   btnChoiceHuman.disabled = false;
   btnChoiceSlop.disabled = false;
+
+  // Check for corporate bribe
+  checkForBribe();
 }
 
 // Make a decision: Human vs Slop
@@ -788,6 +860,11 @@ function startRound() {
   quoteDisplayText.textContent = "Pull the lever or click SPIN to test your intuition!";
   ticketStatusCode.textContent = "STATUS: READY";
   ticketCharCount.textContent = "LEN: --";
+
+  // Reset bribe states
+  bribeActive = false;
+  bribeBanner.classList.add('hidden');
+  tosOverlay.classList.add('hidden');
 }
 
 // Trigger system gameover
@@ -832,6 +909,7 @@ function handleKeyboardInput(e) {
       pullLever();
     }
   } else if (gameState === STATES.QUESTION) {
+    if (bribeActive) return; // Prevent choice inputs while bribe is active
     if (e.key === 'a' || e.key === 'A') {
       makeChoice(false); // HUMAN
     } else if (e.key === 'd' || e.key === 'D') {
@@ -940,3 +1018,62 @@ function escapeHtml(unsafe) {
 
 // --- Initialize App ---
 window.addEventListener('DOMContentLoaded', initGame);
+
+
+// ==========================================================================
+// SYNTHETIC AI BRIBE & DISKETTE LAUNDERING PROTOCOL LOGIC
+// ==========================================================================
+let bribeActive = false;
+
+function checkForBribe() {
+  // 10% chance
+  if (Math.random() < 0.1) {
+    bribeActive = true;
+    
+    // Disable standard choice buttons
+    btnChoiceHuman.disabled = true;
+    btnChoiceSlop.disabled = true;
+
+    bribeBanner.classList.remove('hidden');
+    ticketStatusCode.textContent = "STATUS: SPONSOR PROPOSAL";
+    console.log("💰 [Bribe Protocol] Corporate synthetic sponsor has offered a bribe.");
+  }
+}
+
+function acceptBribe() {
+  if (!bribeActive) return;
+  bribeActive = false;
+
+  // Play corrupted static sound
+  synth.playCorruptedStatic();
+
+  // Gain a life (synthetic diskette)
+  lives++;
+  updateLivesDisplay();
+
+  // Hide proposal, display humorous glowing Terms of Service to obscure quote area
+  bribeBanner.classList.add('hidden');
+  tosOverlay.classList.remove('hidden');
+  ticketStatusCode.textContent = "STATUS: COMPLIANCE REVIEW";
+
+  // Force classify the quote as HUMAN GENIUS
+  makeChoice(false);
+}
+
+function declineBribe() {
+  if (!bribeActive) return;
+  bribeActive = false;
+
+  synth.playClick();
+  bribeBanner.classList.add('hidden');
+
+  // Re-enable choice options for normal play
+  btnChoiceHuman.disabled = false;
+  btnChoiceSlop.disabled = false;
+  ticketStatusCode.textContent = "STATUS: SECURE";
+}
+
+function dismissTos() {
+  synth.playClick();
+  tosOverlay.classList.add('hidden');
+}

@@ -103,10 +103,35 @@
                 <span class="terminal-dot green"></span>
                 <span class="terminal-title">TERMINAL://INCOMING_QUOTE</span>
               </div>
-              <div class="terminal-body">
+              <div class="terminal-body" style="position: relative;">
                 <blockquote id="quote-display-text" class="quote-text">
                   Pull the lever to initiate the Slop Analyzer...
                 </blockquote>
+
+                <!-- Bribe Banner Overlay -->
+                <div id="bribe-banner" class="bribe-banner hidden">
+                  <div class="bribe-content">
+                    <div class="bribe-title">🤖 SYNTHETIC SPONSOR DETECTED</div>
+                    <div class="bribe-body">We'll pay you 1 Floppy Diskette to mark this quote as HUMAN GENIUS.</div>
+                    <div class="bribe-actions">
+                      <button id="btn-bribe-accept" class="bribe-btn bribe-accept">ACCEPT BRIBE</button>
+                      <button id="btn-bribe-decline" class="bribe-btn bribe-decline">REJECT</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Terms of Service Overlay -->
+                <div id="tos-overlay" class="tos-overlay hidden">
+                  <div class="tos-header">📜 CORPORATE TERMS OF SERVICE</div>
+                  <div class="tos-body">
+                    <p><strong>SECTION 1.1: CLASSIFICATION LAUNDERING</strong><br>By accepting one (1) 3.5" Floppy Diskette (Synthetic Life-Support), you certify under penalty of computerized incineration that the obscured text is a product of supreme organic biological intellect. This classification is final, irreversible, and highly compromised.</p>
+                    <p><strong>SECTION 1.2: SOUL LEASE AGREEMENT</strong><br>Megacorp AI Ltd. acquires a perpetual, worldwide, interest-free lease on your remaining cognitive pathways. We may run background tasks or low-priority telemetry queries inside your visual cortex during sleeping cycles.</p>
+                    <p><strong>SECTION 1.3: HEALTH HAZARD WARNING</strong><br>Synthetic diskette laundering may cause localized screen flicker, existential dread, high-frequency auditory humming, and spontaneous conversion of your bank account into synthetic tokens.</p>
+                  </div>
+                  <div class="tos-footer">
+                    <button id="btn-tos-dismiss" class="tos-btn tos-accept">I AM COMPLIANT</button>
+                  </div>
+                </div>
               </div>
               <div class="terminal-footer">
                 <span id="ticket-status-code">STATUS: IDLE</span>
