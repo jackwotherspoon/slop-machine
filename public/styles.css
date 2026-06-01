@@ -131,6 +131,27 @@ body.crt-enabled .app-container {
   pointer-events: none;
 }
 
+/* Matrix Rain Canvas Overlay */
+#matrix-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9995; /* below CRT overlay (9999) but above content */
+  display: none;
+}
+
+body.matrix-enabled #matrix-canvas {
+  display: block;
+}
+
+body.matrix-enabled .crt-overlay {
+  opacity: 0.15;
+  background: radial-gradient(circle, rgba(18, 16, 16, 0) 50%, rgba(0, 40, 0, 0.4) 100%);
+}
+
 /* --- App Container --- */
 .app-container {
   width: 100%;
