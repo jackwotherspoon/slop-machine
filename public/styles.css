@@ -1195,3 +1195,259 @@ kbd {
     padding: 12px;
   }
 }
+
+
+/* --- Gourmet Slop Recipe Generator Custom Styles --- */
+.floating-recipe-btn {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 999;
+  background: rgba(10, 9, 21, 0.85);
+  border: 2px solid var(--color-neon-cyan);
+  color: var(--color-neon-cyan);
+  padding: 12px 20px;
+  border-radius: 30px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-neon-cyan), inset 0 0 10px rgba(0, 240, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: recipe-btn-pulse 2s infinite alternate;
+}
+
+@keyframes recipe-btn-pulse {
+  0% {
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.4), inset 0 0 5px rgba(0, 240, 255, 0.1);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.8), inset 0 0 15px rgba(0, 240, 255, 0.2);
+    transform: translateY(-2px);
+  }
+}
+
+.floating-recipe-btn:hover {
+  border-color: var(--color-neon-pink);
+  color: var(--color-neon-pink);
+  box-shadow: var(--shadow-neon-pink), inset 0 0 15px rgba(255, 0, 127, 0.2);
+  animation: none;
+  transform: translateY(-4px) scale(1.05);
+}
+
+.floating-recipe-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.recipe-btn-icon {
+  font-size: 1.2rem;
+}
+
+/* Glassmorphic Neon Receipt Popup styling */
+.gourmet-receipt-panel {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(18, 11, 35, 0.85) !important;
+  border: 2px solid var(--color-neon-green) !important;
+  box-shadow: 
+    0 15px 40px rgba(0, 0, 0, 0.8),
+    0 0 25px rgba(57, 255, 20, 0.3),
+    inset 0 0 20px rgba(57, 255, 20, 0.1) !important;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: 12px;
+  padding: 0 0 20px 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #c9ffcb;
+  text-shadow: 0 0 5px rgba(57, 255, 20, 0.25);
+  animation: receipt-print-animation 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+}
+
+@keyframes receipt-print-animation {
+  from {
+    transform: translateY(-100px) scale(0.9);
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    max-height: 1000px;
+  }
+}
+
+/* Receipt Header, cut styling */
+.receipt-header {
+  padding: 25px 25px 10px 25px;
+  text-align: center;
+  position: relative;
+}
+
+.receipt-cut {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background-image: linear-gradient(135deg, transparent 50%, var(--color-bg-darkest) 50%), linear-gradient(225deg, transparent 50%, var(--color-bg-darkest) 50%);
+  background-size: 12px 12px;
+  background-repeat: repeat-x;
+}
+
+.receipt-title {
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  color: var(--color-neon-green);
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.receipt-subtitle {
+  font-size: 0.75rem;
+  color: rgba(57, 255, 20, 0.6);
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.receipt-date {
+  font-size: 0.7rem;
+  color: rgba(57, 255, 20, 0.5);
+  margin-bottom: 12px;
+}
+
+.divider-dashed {
+  border-top: 2px dashed rgba(57, 255, 20, 0.4);
+  margin: 10px 0;
+  width: 100%;
+}
+
+.receipt-body {
+  padding: 0 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.receipt-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.receipt-item-label {
+  color: rgba(57, 255, 20, 0.55);
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.receipt-item-value {
+  color: #fff;
+  text-align: right;
+  word-break: break-word;
+}
+
+.receipt-description {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(57, 255, 20, 0.2);
+  padding: 12px;
+  border-radius: 6px;
+  margin: 5px 0;
+}
+
+.chef-note-title {
+  font-size: 0.75rem;
+  color: var(--color-neon-green);
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+
+#receipt-chef-instruction {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-style: italic;
+}
+
+.receipt-pricing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(57, 255, 20, 0.7);
+}
+
+.total-row {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 10px var(--color-neon-green-glow);
+  margin-top: 4px;
+}
+
+.receipt-barcode {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.barcode-lines {
+  font-size: 1.3rem;
+  letter-spacing: 3px;
+  color: rgba(57, 255, 20, 0.7);
+  user-select: none;
+}
+
+.barcode-text {
+  font-size: 0.65rem;
+  letter-spacing: 4px;
+  color: rgba(57, 255, 20, 0.5);
+  margin-top: 4px;
+}
+
+.receipt-footer {
+  padding: 15px 25px 0 25px;
+  display: flex;
+  justify-content: center;
+}
+
+.receipt-close-btn {
+  background: transparent;
+  border: 1.5px solid var(--color-neon-green);
+  color: var(--color-neon-green);
+  padding: 8px 24px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.1);
+}
+
+.receipt-close-btn:hover {
+  background: var(--color-neon-green);
+  color: #020108;
+  box-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+}
+
+/* Float button adjustment on mobile */
+@media (max-width: 768px) {
+  .floating-recipe-btn {
+    bottom: 15px;
+    right: 15px;
+    padding: 10px 15px;
+    font-size: 0.7rem;
+  }
+}

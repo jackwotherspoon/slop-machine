@@ -251,6 +251,71 @@
     </div>
   </div>
 
+  <!-- Floating Gourmet Slop Button -->
+  <button id="btn-gourmet-recipe" class="floating-recipe-btn" title="Gourmet Slop Recipe Generator" aria-label="Compile Gourmet Slop Recipe">
+    <span class="recipe-btn-icon">🍳</span>
+    <span class="recipe-btn-text">GOURMET RECIPE</span>
+  </button>
+
+  <!-- MODAL: GOURMET SLOP RECEIPT -->
+  <div id="modal-gourmet-recipe" class="modal-overlay hidden" aria-modal="true" role="dialog">
+    <div class="modal-content gourmet-receipt-panel">
+      <div class="receipt-header">
+        <div class="receipt-cut"></div>
+        <h2 class="receipt-title font-mono">=== CULINARY SLOP RECEIPT ===</h2>
+        <p class="receipt-subtitle font-mono">SLOP-O-MATIC RECIPE v1.0.4</p>
+        <p class="receipt-date font-mono" id="receipt-timestamp">DATE: 2026-06-01 12:00:00</p>
+        <div class="divider-dashed"></div>
+      </div>
+      <div class="receipt-body font-mono">
+        <div class="receipt-item-row">
+          <span class="receipt-item-label">ITEM:</span>
+          <span class="receipt-item-value" id="receipt-dish-name">Deep-Fried CPU Socket</span>
+        </div>
+        <div class="receipt-item-row">
+          <span class="receipt-item-label">GLAZE:</span>
+          <span class="receipt-item-value" id="receipt-glaze">Synergy Syrup</span>
+        </div>
+        <div class="receipt-item-row">
+          <span class="receipt-item-label">TOPPING:</span>
+          <span class="receipt-item-value" id="receipt-topping">Paradigm-Shift Sprinkles</span>
+        </div>
+        <div class="receipt-item-row">
+          <span class="receipt-item-label">SIDE:</span>
+          <span class="receipt-item-value" id="receipt-side">Docker Container Slaw</span>
+        </div>
+        <div class="divider-dashed"></div>
+        <div class="receipt-description">
+          <h3 class="chef-note-title">CHEF'S NOTE:</h3>
+          <p id="receipt-chef-instruction">"Gently braise the mainframe capacitors in npm-install glaze. Serve piping hot over virtual machine memory leaks."</p>
+        </div>
+        <div class="divider-dashed"></div>
+        <div class="receipt-pricing">
+          <div class="price-row">
+            <span>SUBTOTAL</span>
+            <span id="receipt-subtotal">99.99 SLOP</span>
+          </div>
+          <div class="price-row">
+            <span>CORPORATE TAX (15%)</span>
+            <span id="receipt-tax">15.00 SLOP</span>
+          </div>
+          <div class="price-row total-row">
+            <span>TOTAL VALUE</span>
+            <span id="receipt-total" class="neon-pink-text">114.99 SLOP</span>
+          </div>
+        </div>
+        <div class="divider-dashed"></div>
+        <div class="receipt-barcode">
+          <div class="barcode-lines">||||| | || |||| || | ||| |||| ||</div>
+          <p class="barcode-text">FEED THE MACHINE</p>
+        </div>
+      </div>
+      <div class="receipt-footer">
+        <button id="btn-close-recipe" class="receipt-close-btn font-mono">DISMISS</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Script File -->
   <script src="game.js"></script>
 </body>
