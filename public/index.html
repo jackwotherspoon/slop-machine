@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLOP MACHINE - The Retro Arcade Quote Game</title>
+  
+  <!-- SEO & Social Meta Tags -->
+  <meta name="description" content="Test your human intuition! Distinguish between real human quotes and AI-generated slop in this stunning, retro-cyberpunk arcade slot-machine game.">
+  <meta name="keywords" content="slop machine, AI slop, retro arcade, trivia game, quotes, synthetic slop, cyberpunk">
+  <meta property="og:title" content="SLOP MACHINE - Retro Arcade Quote Game">
+  <meta property="og:description" content="Is it human genius or synthetic AI slop? Spin the machine and test your brain.">
+  <meta property="og:type" content="website">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Favicon (Fallback to high-quality SVG) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
+</head>
+<body class="crt-enabled">
+  <!-- CRT Scanline Grid Overlay -->
+  <div class="crt-overlay"></div>
+  
+  <!-- Main Canvas for Particle/Confetti Effects -->
+  <canvas id="effects-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Header Area -->
+    <header class="game-header">
+      <div class="header-controls">
+        <button id="btn-leaderboard" class="control-btn" title="View High Scores" aria-label="View Leaderboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          LEADERBOARD
+        </button>
+      </div>
+
+      <div class="logo-container">
+        <h1 class="logo-title" data-text="SLOP MACHINE">SLOP MACHINE</h1>
+        <p class="logo-subtitle">HUMAN GENIUS vs. SYNTHETIC SLOP</p>
+      </div>
+
+      <div class="header-controls">
+        <button id="btn-sound" class="control-btn" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="sound-icon-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <svg id="sound-icon-off" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          SOUND: ON
+        </button>
+        <button id="btn-crt" class="control-btn active" title="Toggle CRT Filter" aria-label="Toggle CRT Screen Filter">
+          CRT: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Arcade Cabinet -->
+    <main class="arcade-cabinet">
+      <!-- Top Marquee Panel / Dashboard -->
+      <section class="dashboard-panel" aria-label="Dashboard">
+        <div class="stat-box score-box">
+          <div class="stat-label">SCORE</div>
+          <div id="stat-score" class="stat-value neon-blue">0000</div>
+        </div>
+        
+        <div class="stat-box streak-box">
+          <div class="stat-label">STREAK</div>
+          <div id="stat-streak" class="stat-value neon-orange">0</div>
+          <div id="streak-multiplier" class="multiplier-badge hidden">FEVER! 2X</div>
+        </div>
+
+        <div class="stat-box lives-box">
+          <div class="stat-label">LIVES</div>
+          <div class="lives-container" id="lives-container">
+            <span class="life-disk active" data-index="0">💾</span>
+            <span class="life-disk active" data-index="1">💾</span>
+            <span class="life-disk active" data-index="2">💾</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slot Machine Cabinet Body -->
+      <section class="slot-machine-body">
+        <div class="cabinet-left-wing"></div>
+        
+        <!-- The Main Reels Screen Area -->
+        <div class="reels-viewport">
+          <div class="screen-glass"></div>
+          <div class="matrix-grid-bg"></div>
+          
+          <div id="slot-reel-container" class="slot-reel-container state-idle">
+            <!-- Slot Spinning Reels Background elements -->
+            <div class="reel-column-overlay"></div>
+            
+            <!-- Dynamic Ticket Terminal containing the Quote -->
+            <div class="quote-terminal-ticket" id="quote-ticket">
+              <div class="terminal-header">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="terminal-title">TERMINAL://INCOMING_QUOTE</span>
+              </div>
+              <div class="terminal-body">
+                <blockquote id="quote-display-text" class="quote-text">
+                  Pull the lever to initiate the Slop Analyzer...
+                </blockquote>
+              </div>
+              <div class="terminal-footer">
+                <span id="ticket-status-code">STATUS: IDLE</span>
+                <span id="ticket-char-count">LEN: 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side Pull Lever -->
+        <div class="lever-socket" id="lever-assembly">
+          <div class="lever-backplate"></div>
+          <div class="lever-shaft" id="lever-shaft">
+            <div class="lever-knob" id="lever-knob"></div>
+          </div>
+        </div>
+        
+        <div class="cabinet-right-wing"></div>
+      </section>
+
+      <!-- Action Choice Panel -->
+      <section class="controls-panel" aria-label="Game Controls">
+        <button id="btn-choice-human" class="action-btn choice-btn btn-human" disabled>
+          <span class="btn-icon">🧠</span>
+          <span class="btn-text-wrap">
+            <span class="btn-main-text">HUMAN GENIUS</span>
+            <span class="btn-sub-text">Authentic quote</span>
+          </span>
+          <span class="keyboard-hint">A</span>
+        </button>
+
+        <button id="btn-spin" class="action-btn spin-btn" id="btn-action-spin">
+          <span class="spin-btn-glow"></span>
+          <span class="spin-btn-text">SPIN LEVER</span>
+          <span class="keyboard-hint">SPACE</span>
+        </button>
+
+        <button id="btn-choice-slop" class="action-btn choice-btn btn-slop" disabled>
+          <span class="btn-icon">🤖</span>
+          <span class="btn-text-wrap">
+            <span class="btn-main-text">SYNTHETIC SLOP</span>
+            <span class="btn-sub-text">AI generated</span>
+          </span>
+          <span class="keyboard-hint">D</span>
+        </button>
+      </section>
+
+      <!-- Feedback Reveal Screen -->
+      <section class="feedback-panel hidden" id="feedback-panel" aria-live="polite">
+        <div class="feedback-banner" id="feedback-banner">
+          CORRECT!
+        </div>
+        <div class="feedback-details">
+          <div class="attribution-row">
+            <span class="detail-label">Origin:</span>
+            <span id="feedback-attribution" class="detail-value text-glow-pink">Douglas Adams</span>
+          </div>
+          <div class="context-row">
+            <p id="feedback-context">From 'The Hitchhiker's Guide to the Galaxy'. Pure genius.</p>
+          </div>
+        </div>
+        <div class="feedback-actions">
+          <button id="btn-next-round" class="next-btn-pulse">
+            NEXT SPIN
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Help Section -->
+    <footer class="game-footer-help">
+      <p>🧠 Keyboard Shortcuts: <kbd>A</kbd> for Human Genius, <kbd>D</kbd> for Synthetic Slop, <kbd>Spacebar</kbd> to Pull Lever/Spin.</p>
+    </footer>
+  </div>
+
+  <!-- MODAL: LEADERBOARD -->
+  <div id="modal-leaderboard" class="modal-overlay hidden" aria-modal="true" role="dialog">
+    <div class="modal-content retro-panel">
+      <div class="modal-header">
+        <h2 class="modal-title neon-blue-text">HALL OF GENIUSES</h2>
+        <button class="modal-close" id="btn-close-leaderboard" aria-label="Close Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="leaderboard-table-container">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>RANK</th>
+                <th>OPERATOR</th>
+                <th>SCORE</th>
+                <th>STREAK</th>
+                <th>DATE</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-rows">
+              <!-- Dynamically populated -->
+              <tr><td colspan="5" class="text-center">Loading records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GAME OVER / SCORE SUBMISSION -->
+  <div id="modal-gameover" class="modal-overlay hidden" data-backdrop="static" aria-modal="true" role="dialog">
+    <div class="modal-content gameover-panel retro-panel">
+      <div class="modal-header">
+        <h2 class="modal-title blink-text neon-red-text">SYSTEM FAILURE</h2>
+      </div>
+      <div class="modal-body gameover-body">
+        <div class="gameover-skull">💀</div>
+        <p class="gameover-message">You succumbed to the infinite AI Slop!</p>
+        
+        <div class="final-stats-grid">
+          <div class="final-stat-card">
+            <div class="final-label">FINAL SCORE</div>
+            <div id="final-score" class="final-val neon-blue-text">0</div>
+          </div>
+          <div class="final-stat-card">
+            <div class="final-label">MAX STREAK</div>
+            <div id="final-streak" class="final-val neon-orange-text">0</div>
+          </div>
+        </div>
+
+        <!-- High score submission form -->
+        <div id="highscore-submit-form" class="highscore-form-container">
+          <p class="form-instruction">YOU QUALIFIED FOR THE SYSTEM LEADERBOARD! ENTER NAMESPACE:</p>
+          <form id="frm-submit-score">
+            <div class="input-glow-wrapper">
+              <input type="text" id="player-name-input" placeholder="XYZ" max-length="15" autocomplete="off" required>
+            </div>
+            <button type="submit" id="btn-submit-score" class="submit-btn-glow">UPLOAD RECORD</button>
+          </form>
+        </div>
+
+        <div class="gameover-actions">
+          <button id="btn-restart-game" class="restart-btn">REBOOT SYSTEM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script File -->
+  <script src="game.js"></script>
+</body>
+</html>
