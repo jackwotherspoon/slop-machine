@@ -253,6 +253,23 @@ body.crt-enabled .app-container {
     0 15px 35px rgba(0, 0, 0, 0.6);
   position: relative;
   overflow: hidden;
+  transition: transform 0.6s cubic-bezier(0.15, 0.85, 0.3, 1);
+}
+
+/* Structural physical cabinet flex / warp from high-tension lever torque */
+.torque-tilt {
+  animation: cabinet-torque 0.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+@keyframes cabinet-torque {
+  0% { transform: rotate(0deg) translateY(0) scale(1); }
+  15% { transform: rotate(1.8deg) translateY(8px) scale(0.99); }
+  30% { transform: rotate(-1.4deg) translateY(6px) translateX(-3px) scale(0.992); }
+  45% { transform: rotate(1.0deg) translateY(4px) translateX(2px) scale(0.995); }
+  60% { transform: rotate(-0.6deg) translateY(2px) translateX(-1px) scale(0.998); }
+  75% { transform: rotate(0.3deg) translateY(1px) scale(0.999); }
+  90% { transform: rotate(-0.1deg) translateY(0.5px) scale(1); }
+  100% { transform: rotate(0deg) translateY(0) scale(1); }
 }
 
 .arcade-cabinet::before {

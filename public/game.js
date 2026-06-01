@@ -597,6 +597,9 @@ function toggleCrt() {
 function pullLever() {
   if (gameState !== STATES.IDLE) return;
   
+  // Set state immediately to prevent multiple rapid triggers during the lever pull animation
+  gameState = STATES.SPINNING;
+  
   synth.ensureContext();
   synth.playLeverPull();
 
@@ -604,12 +607,17 @@ function pullLever() {
   leverAssembly.classList.add('pulled');
   btnSpin.disabled = true;
 
-  // Let lever snap back after short mechanical spring timer
+  // Apply torque tilt physical warp effect to the central arcade cabinet
+  const arcadeCabinet = document.querySelector('.arcade-cabinet');
+  if (arcadeCabinet) {
+    arcadeCabinet.classList.add('torque-tilt');
+  }
+
+  // Let lever snap back and trigger the spin transition after short mechanical spring timer
   setTimeout(() => {
     leverAssembly.classList.remove('pulled');
+    startSpinning();
   }, 250);
-
-  startSpinning();
 }
 
 // Trigger vertical spin slot effect
@@ -620,6 +628,12 @@ async function startSpinning() {
   // Configure visual spin styling
   slotReelContainer.classList.remove('state-idle', 'state-locking');
   slotReelContainer.classList.add('state-spinning');
+
+  // Remove the physical cabinet tilt once the spin transition starts
+  const arcadeCabinet = document.querySelector('.arcade-cabinet');
+  if (arcadeCabinet) {
+    arcadeCabinet.classList.remove('torque-tilt');
+  }
   
   quoteDisplayText.textContent = "DECRYPTING DATABASE CORRECTIONS...";
   ticketStatusCode.textContent = "STATUS: SPINNING...";
