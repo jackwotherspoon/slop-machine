@@ -18,6 +18,192 @@ let currentStreak = 0;
 let lives = 3;
 let seenQuoteIds = [];
 let soundEnabled = true;
+let pirateMode = false;
+
+const PIRATE_TRANSLATIONS = {
+  "Pull the lever to initiate the Slop Analyzer...": "Hoist the jib or spin the capstan to inspect the sea-slop...",
+  "DECRYPTING DATABASE CORRECTIONS...": "DECODING SECRET TREASURE MAPS...",
+  "STATUS: SPINNING...": "STATUS: HOISTING JIB...",
+  "LEN: --": "KNOTS: --",
+  "STATUS: SECURE": "STATUS: ANCHORED",
+  "🧠 EXCELLENT GENIUS! (FEVER 2X)": "🏴‍☠️ EXCELLENT PLUNDER! (FEVER 2X)",
+  "✅ CORRECT!": "✅ AHARRR! SHIVER ME TIMBERS!",
+  "❌ ERROR! WRONG CLASSIFICATION": "❌ BLOW ME DOWN! WRONG SEA CHART!",
+  "Pull the lever or click SPIN to test your intuition!": "Hoist the jib or spin the capstan to test yer sea legs!",
+  "STATUS: READY": "STATUS: READY TO SAIL",
+  "STATUS: IDLE": "STATUS: BECALMED",
+  "Loading archives...": "Sifting the sands for treasure...",
+  "No operator logs recorded.": "No cap'n logs in the ledger.",
+  "COULD NOT ESTABLISH BACKEND CONNECTION.": "KRAKEN TORE THE NET! NO PORT CONNECTION.",
+  "Loading records...": "Sifting the sands...",
+
+  "LEADERBOARD": "CREW LEDGER",
+  "SLOP MACHINE": "SLOP GALLEON",
+  "HUMAN GENIUS vs. SYNTHETIC SLOP": "MATEY GENIUS vs. SEA MONSTER SWILL",
+  "SCORE": "BOOTY",
+  "STREAK": "RAMPAGE",
+  "LIVES": "CREW",
+  "TERMINAL://INCOMING_QUOTE": "PARCHMENT://INCOMING_SCROLL",
+  "HUMAN GENIUS": "MATEY GENIUS",
+  "Authentic quote": "True Captain's log",
+  "SPIN LEVER": "HOIST THE JIB",
+  "SYNTHETIC SLOP": "SEA MONSTER SWILL",
+  "AI generated": "Siren-spun yarn",
+  "Origin:": "Captain:",
+  "NEXT SPIN": "NEXT VOYAGE",
+  "SOUND: ON": "SHANTIES: ON",
+  "SOUND: OFF": "SHANTIES: OFF",
+  "CRT: ON": "LANTERN: ON",
+  "CRT: OFF": "LANTERN: OFF",
+  "HALL OF GENIUSES": "HALL OF CAPTAINS",
+  "RANK": "POST",
+  "OPERATOR": "SWAB",
+  "DATE": "TIDE",
+  "SYSTEM FAILURE": "SHIPWRECK!",
+  "You succumbed to the infinite AI Slop!": "Ye drowned in the infinite sea of slop!",
+  "FINAL SCORE": "FINAL BOOTY",
+  "MAX STREAK": "MAX RAMPAGE",
+  "YOU QUALIFIED FOR THE SYSTEM LEADERBOARD! ENTER NAMESPACE:": "YE CARVED YER NAME IN THE CAPTAIN'S TABLE! ENTER ALIAS:",
+  "UPLOAD RECORD": "BURY TREASURE",
+  "REBOOT SYSTEM": "SET SAIL AGAIN"
+};
+
+const PIRATE_ELEMENTS = [
+  { selector: '#btn-leaderboard', key: 'LEADERBOARD', hasSvg: true },
+  { selector: '.logo-title', key: 'SLOP MACHINE' },
+  { selector: '.logo-subtitle', key: 'HUMAN GENIUS vs. SYNTHETIC SLOP' },
+  { selector: '.score-box .stat-label', key: 'SCORE' },
+  { selector: '.streak-box .stat-label', key: 'STREAK' },
+  { selector: '.lives-box .stat-label', key: 'LIVES' },
+  { selector: '.terminal-title', key: 'TERMINAL://INCOMING_QUOTE' },
+  { selector: '#btn-choice-human .btn-main-text', key: 'HUMAN GENIUS' },
+  { selector: '#btn-choice-human .btn-sub-text', key: 'Authentic quote' },
+  { selector: '#btn-spin .spin-btn-text', key: 'SPIN LEVER' },
+  { selector: '#btn-choice-slop .btn-main-text', key: 'SYNTHETIC SLOP' },
+  { selector: '#btn-choice-slop .btn-sub-text', key: 'AI generated' },
+  { selector: '#feedback-panel .detail-label', key: 'Origin:' },
+  { selector: '#btn-next-round', key: 'NEXT SPIN', hasSvg: true },
+  { selector: '.game-footer-help p', custom: true },
+  { selector: '#modal-leaderboard .modal-title', key: 'HALL OF GENIUSES' },
+  { selector: '#modal-leaderboard table th:nth-child(1)', key: 'RANK' },
+  { selector: '#modal-leaderboard table th:nth-child(2)', key: 'OPERATOR' },
+  { selector: '#modal-leaderboard table th:nth-child(3)', key: 'SCORE' },
+  { selector: '#modal-leaderboard table th:nth-child(4)', key: 'STREAK' },
+  { selector: '#modal-leaderboard table th:nth-child(5)', key: 'DATE' },
+  { selector: '#modal-gameover .modal-title', key: 'SYSTEM FAILURE' },
+  { selector: '#modal-gameover .gameover-message', key: 'You succumbed to the infinite AI Slop!' },
+  { selector: '#modal-gameover .final-stat-card:nth-child(1) .final-label', key: 'FINAL SCORE' },
+  { selector: '#modal-gameover .final-stat-card:nth-child(2) .final-label', key: 'MAX STREAK' },
+  { selector: '#modal-gameover .form-instruction', key: 'YOU QUALIFIED FOR THE SYSTEM LEADERBOARD! ENTER NAMESPACE:' },
+  { selector: '#btn-submit-score', key: 'UPLOAD RECORD' },
+  { selector: '#btn-restart-game', key: 'REBOOT SYSTEM' }
+];
+
+function t(str) {
+  if (!pirateMode) return str;
+  if (PIRATE_TRANSLATIONS[str]) return PIRATE_TRANSLATIONS[str];
+  if (str.startsWith("LEN: ")) {
+    return str.replace("LEN: ", "KNOTS: ");
+  }
+  return str;
+}
+
+function updateElementText(el, text, hasSvg) {
+  if (!el) return;
+  if (hasSvg) {
+    const svg = el.querySelector('svg');
+    if (svg) {
+      el.innerHTML = '';
+      el.appendChild(svg);
+      el.appendChild(document.createTextNode(' ' + text));
+    } else {
+      el.textContent = text;
+    }
+  } else {
+    el.textContent = text;
+  }
+}
+
+function updateSoundAndCrtButtons() {
+  if (soundEnabled) {
+    btnSound.innerHTML = `
+      <svg id="sound-icon-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      \${t('SOUND: ON')}
+    `;
+  } else {
+    btnSound.innerHTML = `
+      <svg id="sound-icon-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      \${t('SOUND: OFF')}
+    `;
+  }
+  
+  const isCrtActive = document.body.classList.contains('crt-enabled');
+  btnCrt.textContent = isCrtActive ? t('CRT: ON') : t('CRT: OFF');
+}
+
+function togglePirateMode() {
+  pirateMode = !pirateMode;
+  
+  synth.ensureContext();
+  synth.playClick();
+  
+  const btnPirate = document.getElementById('btn-pirate');
+  if (btnPirate) {
+    if (pirateMode) {
+      btnPirate.classList.add('active');
+      btnPirate.innerHTML = `🏴‍☠️ PIRATE DECK: ACTIVE`;
+    } else {
+      btnPirate.classList.remove('active');
+      btnPirate.innerHTML = `🏴‍☠️ PIRATE MODE: OFF`;
+    }
+  }
+
+  PIRATE_ELEMENTS.forEach(item => {
+    const el = document.querySelector(item.selector);
+    if (!el) return;
+    
+    if (item.custom) {
+      if (item.selector === '.game-footer-help p') {
+        if (pirateMode) {
+          el.innerHTML = '🏴‍☠️ Captain\'s Keys: <kbd>A</kbd> for Matey Genius, <kbd>D</kbd> for Siren Slop, <kbd>Spacebar</kbd> to Hoist the Jib.';
+        } else {
+          el.innerHTML = '🧠 Keyboard Shortcuts: <kbd>A</kbd> for Human Genius, <kbd>D</kbd> for Synthetic Slop, <kbd>Spacebar</kbd> to Pull Lever/Spin.';
+        }
+      }
+    } else {
+      const translation = pirateMode ? PIRATE_TRANSLATIONS[item.key] : item.key;
+      updateElementText(el, translation, item.hasSvg);
+    }
+  });
+
+  updateSoundAndCrtButtons();
+  refreshDynamicText();
+}
+
+function refreshDynamicText() {
+  if (gameState === STATES.IDLE) {
+    quoteDisplayText.textContent = t("Pull the lever or click SPIN to test your intuition!");
+    ticketStatusCode.textContent = t("STATUS: READY");
+    ticketCharCount.textContent = t("LEN: --");
+  } else if (gameState === STATES.SPINNING) {
+    quoteDisplayText.textContent = t("DECRYPTING DATABASE CORRECTIONS...");
+    ticketStatusCode.textContent = t("STATUS: SPINNING...");
+    ticketCharCount.textContent = t("LEN: --");
+  } else if (gameState === STATES.QUESTION) {
+    quoteDisplayText.textContent = `"\${currentQuote.text}"`;
+    ticketStatusCode.textContent = t("STATUS: SECURE");
+    ticketCharCount.textContent = t(`LEN: \${currentQuote.text.length}`);
+  } else if (gameState === STATES.ANSWERED) {
+    quoteDisplayText.textContent = `"\${currentQuote.text}"`;
+    ticketStatusCode.textContent = t("STATUS: SECURE");
+    ticketCharCount.textContent = t(`LEN: \${currentQuote.text.length}`);
+    
+    const isCorrect = currentQuote.isSlop === (feedbackBanner.classList.contains('correct'));
+    feedbackBanner.textContent = isCorrect 
+      ? (currentStreak >= 3 ? t("🧠 EXCELLENT GENIUS! (FEVER 2X)") : t("✅ CORRECT!")) 
+      : t("❌ ERROR! WRONG CLASSIFICATION");
+  }
+}
 
 // --- Web Audio Synth Engine (Retro Arcade Sounds) ---
 class ArcadeSynth {
@@ -493,6 +679,11 @@ function initGame() {
   btnSound.addEventListener('click', toggleSound);
   btnCrt.addEventListener('click', toggleCrt);
 
+  const btnPirate = document.getElementById('btn-pirate');
+  if (btnPirate) {
+    btnPirate.addEventListener('click', togglePirateMode);
+  }
+
   // Lever mechanical pull
   leverAssembly.addEventListener('click', pullLever);
   btnSpin.addEventListener('click', pullLever);
@@ -567,14 +758,14 @@ function toggleSound() {
     btnSound.classList.add('active');
     btnSound.innerHTML = `
       <svg id="sound-icon-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-      SOUND: ON
+      ${t('SOUND: ON')}
     `;
     synth.playClick();
   } else {
     btnSound.classList.remove('active');
     btnSound.innerHTML = `
       <svg id="sound-icon-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-      SOUND: OFF
+      ${t('SOUND: OFF')}
     `;
   }
 }
@@ -586,10 +777,10 @@ function toggleCrt() {
   synth.playClick();
   if (isCrt) {
     btnCrt.classList.add('active');
-    btnCrt.textContent = 'CRT: ON';
+    btnCrt.textContent = t('CRT: ON');
   } else {
     btnCrt.classList.remove('active');
-    btnCrt.textContent = 'CRT: OFF';
+    btnCrt.textContent = t('CRT: OFF');
   }
 }
 
@@ -621,9 +812,9 @@ async function startSpinning() {
   slotReelContainer.classList.remove('state-idle', 'state-locking');
   slotReelContainer.classList.add('state-spinning');
   
-  quoteDisplayText.textContent = "DECRYPTING DATABASE CORRECTIONS...";
-  ticketStatusCode.textContent = "STATUS: SPINNING...";
-  ticketCharCount.textContent = "LEN: --";
+  quoteDisplayText.textContent = t("DECRYPTING DATABASE CORRECTIONS...");
+  ticketStatusCode.textContent = t("STATUS: SPINNING...");
+  ticketCharCount.textContent = t("LEN: --");
 
   // Disable Choice buttons
   btnChoiceHuman.disabled = true;
@@ -675,8 +866,8 @@ function stopSpinning() {
 
   // Print text letters instantly
   quoteDisplayText.textContent = `"${currentQuote.text}"`;
-  ticketStatusCode.textContent = "STATUS: SECURE";
-  ticketCharCount.textContent = `LEN: ${currentQuote.text.length}`;
+  ticketStatusCode.textContent = t("STATUS: SECURE");
+  ticketCharCount.textContent = t(`LEN: ${currentQuote.text.length}`);
 
   gameState = STATES.QUESTION;
 
@@ -755,8 +946,8 @@ function handleIncorrectAnswer() {
 // Reveal answer panels
 function showFeedbackPanel(isCorrect) {
   feedbackBanner.textContent = isCorrect 
-    ? (currentStreak >= 3 ? "🧠 EXCELLENT GENIUS! (FEVER 2X)" : "✅ CORRECT!") 
-    : "❌ ERROR! WRONG CLASSIFICATION";
+    ? (currentStreak >= 3 ? t("🧠 EXCELLENT GENIUS! (FEVER 2X)") : t("✅ CORRECT!")) 
+    : t("❌ ERROR! WRONG CLASSIFICATION");
   
   feedbackBanner.className = 'feedback-banner';
   feedbackBanner.classList.add(isCorrect ? 'correct' : 'incorrect');
@@ -785,9 +976,9 @@ function startRound() {
   btnSpin.disabled = false;
   
   slotReelContainer.className = 'slot-reel-container state-idle';
-  quoteDisplayText.textContent = "Pull the lever or click SPIN to test your intuition!";
-  ticketStatusCode.textContent = "STATUS: READY";
-  ticketCharCount.textContent = "LEN: --";
+  quoteDisplayText.textContent = t("Pull the lever or click SPIN to test your intuition!");
+  ticketStatusCode.textContent = t("STATUS: READY");
+  ticketCharCount.textContent = t("LEN: --");
 }
 
 // Trigger system gameover
@@ -862,14 +1053,14 @@ async function fetchLeaderboardData() {
 // Render dynamic ledger table
 async function showLeaderboard() {
   modalLeaderboard.classList.remove('hidden');
-  leaderboardRows.innerHTML = '<tr><td colspan="5" class="text-center">Loading archives...</td></tr>';
+  leaderboardRows.innerHTML = `<tr><td colspan="5" class="text-center">${t("Loading archives...")}</td></tr>`;
   
   try {
     const scores = await fetchLeaderboardData();
     leaderboardRows.innerHTML = '';
     
     if (scores.length === 0) {
-      leaderboardRows.innerHTML = '<tr><td colspan="5" class="text-center">No operator logs recorded.</td></tr>';
+      leaderboardRows.innerHTML = `<tr><td colspan="5" class="text-center">${t("No operator logs recorded.")}</td></tr>`;
       return;
     }
 
@@ -891,7 +1082,7 @@ async function showLeaderboard() {
       leaderboardRows.appendChild(row);
     });
   } catch (error) {
-    leaderboardRows.innerHTML = '<tr><td colspan="5" class="text-center" style="color: var(--color-neon-pink);">COULD NOT ESTABLISH BACKEND CONNECTION.</td></tr>';
+    leaderboardRows.innerHTML = `<tr><td colspan="5" class="text-center" style="color: var(--color-neon-pink);">${t("COULD NOT ESTABLISH BACKEND CONNECTION.")}</td></tr>`;
   }
 }
 

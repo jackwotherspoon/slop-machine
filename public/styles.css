@@ -1195,3 +1195,64 @@ kbd {
     padding: 12px;
   }
 }
+
+/* ==========================================================================
+   HIGH-AESTHETIC WOODEN & GOLD PIRATE TOGGLE
+   ========================================================================== */
+.pirate-toggle-btn {
+  background: linear-gradient(135deg, #5c3a21 0%, #3e2511 100%);
+  border: 2px solid #ffd700;
+  color: #ffd700;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 5px rgba(255, 215, 0, 0.4);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 8px rgba(218, 165, 32, 0.2);
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+}
+
+.pirate-toggle-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -50%; width: 50%; height: 100%;
+  background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-25deg);
+}
+
+.pirate-toggle-btn:hover {
+  background: linear-gradient(135deg, #6e432c 0%, #4a2d18 100%);
+  border-color: #fffb96;
+  color: #fffb96;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 215, 0, 0.5);
+  transform: translateY(-2px);
+}
+
+.pirate-toggle-btn:hover::before {
+  animation: shine 1.2s ease-in-out infinite;
+}
+
+@keyframes shine {
+  100% { left: 125%; }
+}
+
+.pirate-toggle-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5), 0 0 5px rgba(255, 215, 0, 0.3);
+}
+
+.pirate-toggle-btn.active {
+  background: linear-gradient(135deg, #b8860b 0%, #8b6508 100%);
+  border-color: #ffd700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 8px rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.6), inset 0 2px 4px rgba(0, 0, 0, 0.4);
+}
