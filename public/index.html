@@ -23,10 +23,12 @@
   <!-- Favicon (Fallback to high-quality SVG) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
 </head>
-<body class="crt-enabled">
+<body class="crt-enabled matrix-enabled">
   <!-- CRT Scanline Grid Overlay -->
   <div class="crt-overlay"></div>
   
+  <!-- Matrix Rain Overlay Canvas -->
+  <canvas id="matrix-canvas"></canvas>
   <!-- Main Canvas for Particle/Confetti Effects -->
   <canvas id="effects-canvas"></canvas>
 
@@ -53,6 +55,9 @@
         </button>
         <button id="btn-crt" class="control-btn active" title="Toggle CRT Filter" aria-label="Toggle CRT Screen Filter">
           CRT: ON
+        </button>
+        <button id="btn-matrix" class="control-btn active" title="Toggle Matrix Rain" aria-label="Toggle Matrix Rain Overlay">
+          MATRIX: ON
         </button>
       </div>
     </header>
@@ -105,7 +110,7 @@
               </div>
               <div class="terminal-body">
                 <blockquote id="quote-display-text" class="quote-text">
-                  Pull the lever to initiate the Slop Analyzer...
+                  [NO CARRIER] Click anywhere on the screen or pull the lever to dial 1-800-SLOP and connect to the Downlink...
                 </blockquote>
               </div>
               <div class="terminal-footer">

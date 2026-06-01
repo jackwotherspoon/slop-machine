@@ -285,6 +285,214 @@ class ArcadeSynth {
       osc.stop(now + idx * noteDuration + 0.4);
     });
   }
+
+  playDialUpHandshake() {
+    if (!soundEnabled) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    
+    const dialupGain = this.ctx.createGain();
+    dialupGain.gain.setValueAtTime(0.08, now);
+    dialupGain.connect(this.masterVolume);
+
+    const dialOsc1 = this.ctx.createOscillator();
+    const dialOsc2 = this.ctx.createOscillator();
+    const dialGain = this.ctx.createGain();
+    
+    dialOsc1.frequency.setValueAtTime(350, now);
+    dialOsc2.frequency.setValueAtTime(440, now);
+    dialOsc1.type = 'sine';
+    dialOsc2.type = 'sine';
+    
+    dialGain.gain.setValueAtTime(0.3, now);
+    dialGain.gain.setValueAtTime(0.3, now + 1.0);
+    dialGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+    
+    dialOsc1.connect(dialGain);
+    dialOsc2.connect(dialGain);
+    dialGain.connect(dialupGain);
+    
+    dialOsc1.start(now);
+    dialOsc2.start(now);
+    dialOsc1.stop(now + 1.2);
+    dialOsc2.stop(now + 1.2);
+
+    const dtmfPairs = [
+      [941, 1336],
+      [852, 1209],
+      [941, 1336],
+      [941, 1336],
+      [852, 1477]
+    ];
+    
+    let dtmfStartTime = now + 1.3;
+    dtmfPairs.forEach((pair, idx) => {
+      const dtmfOsc1 = this.ctx.createOscillator();
+      const dtmfOsc2 = this.ctx.createOscillator();
+      const dtmfGain = this.ctx.createGain();
+      
+      dtmfOsc1.frequency.setValueAtTime(pair[0], dtmfStartTime);
+      dtmfOsc2.frequency.setValueAtTime(pair[1], dtmfStartTime);
+      dtmfOsc1.type = 'sine';
+      dtmfOsc2.type = 'sine';
+      
+      dtmfGain.gain.setValueAtTime(0.001, dtmfStartTime);
+      dtmfGain.gain.linearRampToValueAtTime(0.25, dtmfStartTime + 0.02);
+      dtmfGain.gain.setValueAtTime(0.25, dtmfStartTime + 0.12);
+      dtmfGain.gain.exponentialRampToValueAtTime(0.001, dtmfStartTime + 0.15);
+      
+      dtmfOsc1.connect(dtmfGain);
+      dtmfOsc2.connect(dtmfGain);
+      dialupGain.connect(this.masterVolume);
+      
+      dtmfOsc1.start(dtmfStartTime);
+      dtmfOsc2.start(dtmfStartTime);
+      dtmfOsc1.stop(dtmfStartTime + 0.15);
+      dtmfOsc2.stop(dtmfStartTime + 0.15);
+      
+      dtmfStartTime += 0.22;
+    });
+
+    const ringOsc1 = this.ctx.createOscillator();
+    const ringOsc2 = this.ctx.createOscillator();
+    const ringGain = this.ctx.createGain();
+    
+    ringOsc1.frequency.setValueAtTime(440, now + 2.5);
+    ringOsc2.frequency.setValueAtTime(480, now + 2.5);
+    ringOsc1.type = 'sine';
+    ringOsc2.type = 'sine';
+    
+    ringGain.gain.setValueAtTime(0.001, now + 2.5);
+    ringGain.gain.linearRampToValueAtTime(0.18, now + 2.7);
+    ringGain.gain.setValueAtTime(0.18, now + 3.8);
+    ringGain.gain.exponentialRampToValueAtTime(0.001, now + 4.2);
+    
+    ringOsc1.connect(ringGain);
+    ringOsc2.connect(ringGain);
+    ringGain.connect(dialupGain);
+    
+    ringOsc1.start(now + 2.5);
+    ringOsc2.start(now + 2.5);
+    ringOsc1.stop(now + 4.2);
+    ringOsc2.stop(now + 4.2);
+
+    const ansOsc = this.ctx.createOscillator();
+    const ansGain = this.ctx.createGain();
+    
+    ansOsc.frequency.setValueAtTime(2100, now + 4.4);
+    const ansLfo = this.ctx.createOscillator();
+    const ansLfoGain = this.ctx.createGain();
+    ansLfo.frequency.setValueAtTime(15, now + 4.4);
+    ansLfoGain.gain.setValueAtTime(8, now + 4.4);
+    ansLfo.connect(ansLfoGain);
+    ansLfoGain.connect(ansOsc.frequency);
+    
+    ansOsc.type = 'sine';
+    ansGain.gain.setValueAtTime(0.001, now + 4.4);
+    ansGain.gain.linearRampToValueAtTime(0.2, now + 4.5);
+    ansGain.gain.setValueAtTime(0.2, now + 5.3);
+    ansGain.gain.exponentialRampToValueAtTime(0.001, now + 5.5);
+    
+    ansOsc.connect(ansGain);
+    ansGain.connect(dialupGain);
+    
+    ansLfo.start(now + 4.4);
+    ansOsc.start(now + 4.4);
+    ansLfo.stop(now + 5.5);
+    ansOsc.stop(now + 5.5);
+
+    const bufferSize = this.ctx.sampleRate * 3.5;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    
+    const noiseFilter = this.ctx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(1000, now + 5.5);
+    noiseFilter.frequency.exponentialRampToValueAtTime(300, now + 6.5);
+    noiseFilter.frequency.linearRampToValueAtTime(2000, now + 7.5);
+    noiseFilter.frequency.exponentialRampToValueAtTime(8000, now + 8.5);
+    noiseFilter.Q.setValueAtTime(1.5, now + 5.5);
+    
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.001, now + 5.5);
+    noiseGain.gain.linearRampToValueAtTime(0.35, now + 5.7);
+    noiseGain.gain.setValueAtTime(0.35, now + 8.2);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 9.0);
+    
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(dialupGain);
+    noise.start(now + 5.5);
+    noise.stop(now + 9.0);
+
+    const buzzOsc1 = this.ctx.createOscillator();
+    const buzzOsc2 = this.ctx.createOscillator();
+    const buzzGain = this.ctx.createGain();
+    
+    buzzOsc1.type = 'square';
+    buzzOsc2.type = 'sawtooth';
+    
+    buzzOsc1.frequency.setValueAtTime(75, now + 5.5);
+    buzzOsc1.frequency.linearRampToValueAtTime(120, now + 6.5);
+    buzzOsc1.frequency.setValueAtTime(50, now + 6.6);
+    buzzOsc1.frequency.exponentialRampToValueAtTime(300, now + 7.8);
+    
+    buzzOsc2.frequency.setValueAtTime(110, now + 5.5);
+    buzzOsc2.frequency.exponentialRampToValueAtTime(45, now + 6.8);
+    buzzOsc2.frequency.linearRampToValueAtTime(220, now + 8.0);
+    
+    buzzGain.gain.setValueAtTime(0.001, now + 5.5);
+    buzzGain.gain.linearRampToValueAtTime(0.25, now + 5.7);
+    
+    const buzzLfo = this.ctx.createOscillator();
+    const buzzLfoGain = this.ctx.createGain();
+    buzzLfo.frequency.setValueAtTime(25, now + 5.5);
+    buzzLfoGain.gain.setValueAtTime(0.15, now + 5.5);
+    buzzLfo.connect(buzzLfoGain);
+    buzzLfoGain.connect(buzzGain.gain);
+    
+    buzzGain.gain.setValueAtTime(0.15, now + 8.0);
+    buzzGain.gain.exponentialRampToValueAtTime(0.001, now + 8.5);
+    
+    buzzOsc1.connect(buzzGain);
+    buzzOsc2.connect(buzzGain);
+    buzzGain.connect(dialupGain);
+    
+    buzzLfo.start(now + 5.5);
+    buzzOsc1.start(now + 5.5);
+    buzzOsc2.start(now + 5.5);
+    buzzLfo.stop(now + 8.5);
+    buzzOsc1.stop(now + 8.5);
+    buzzOsc2.stop(now + 8.5);
+
+    const chirpOsc = this.ctx.createOscillator();
+    const chirpGain = this.ctx.createGain();
+    chirpOsc.type = 'triangle';
+    chirpOsc.frequency.setValueAtTime(1200, now + 5.8);
+    chirpOsc.frequency.linearRampToValueAtTime(600, now + 6.3);
+    chirpOsc.frequency.setValueAtTime(1500, now + 6.4);
+    chirpOsc.frequency.exponentialRampToValueAtTime(900, now + 7.2);
+    chirpOsc.frequency.linearRampToValueAtTime(1800, now + 7.8);
+    
+    chirpGain.gain.setValueAtTime(0.001, now + 5.8);
+    chirpGain.gain.linearRampToValueAtTime(0.12, now + 5.9);
+    chirpGain.gain.setValueAtTime(0.12, now + 7.7);
+    chirpGain.gain.exponentialRampToValueAtTime(0.001, now + 8.0);
+    
+    chirpOsc.connect(chirpGain);
+    chirpGain.connect(dialupGain);
+    
+    chirpOsc.start(now + 5.8);
+    chirpOsc.stop(now + 8.0);
+  }
 }
 
 const synth = new ArcadeSynth();
@@ -423,12 +631,95 @@ class VisualEffectsEngine {
   }
 }
 
+class MatrixRain {
+  constructor() {
+    this.canvas = document.getElementById('matrix-canvas');
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+    this.columns = [];
+    this.fontSize = 16;
+    this.active = false;
+    
+    this.resizeCanvas();
+    window.addEventListener('resize', () => this.resizeCanvas());
+  }
+
+  resizeCanvas() {
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+    this.initColumns();
+  }
+
+  initColumns() {
+    const colCount = Math.floor(this.canvas.width / this.fontSize);
+    this.columns = [];
+    for (let i = 0; i < colCount; i++) {
+      this.columns.push({
+        y: Math.random() * -100,
+        speed: Math.random() * 2 + 1
+      });
+    }
+  }
+
+  start() {
+    if (this.active) return;
+    this.active = true;
+    this.loop();
+  }
+
+  stop() {
+    this.active = false;
+    if (this.ctx && this.canvas) {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+  }
+
+  loop() {
+    if (!this.active) return;
+    requestAnimationFrame(() => this.loop());
+
+    this.ctx.fillStyle = 'rgba(10, 10, 18, 0.08)';
+    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    this.ctx.font = `bold ${this.fontSize}px 'Fira Code', monospace`;
+
+    for (let i = 0; i < this.columns.length; i++) {
+      const col = this.columns[i];
+      const char = Math.random() > 0.5 ? '1' : '0';
+      const x = i * this.fontSize;
+      const y = col.y * this.fontSize;
+
+      if (y > 0) {
+        if (Math.random() > 0.98) {
+          this.ctx.fillStyle = '#ffffff';
+          this.ctx.shadowColor = '#39ff14';
+          this.ctx.shadowBlur = 12;
+        } else {
+          this.ctx.fillStyle = 'rgba(57, 255, 20, 0.8)';
+          this.ctx.shadowColor = '#39ff14';
+          this.ctx.shadowBlur = 4;
+        }
+        this.ctx.fillText(char, x, y);
+      }
+
+      col.y += col.speed * 0.35;
+
+      if (y > this.canvas.height && Math.random() > 0.975) {
+        col.y = 0;
+        col.speed = Math.random() * 2 + 1;
+      }
+    }
+  }
+}
+
 let fxEngine;
+let matrixRainInstance;
 
 // --- DOM References ---
 const btnLeaderboard = document.getElementById('btn-leaderboard');
 const btnSound = document.getElementById('btn-sound');
 const btnCrt = document.getElementById('btn-crt');
+const btnMatrix = document.getElementById('btn-matrix');
 const soundIconOn = document.getElementById('sound-icon-on');
 const soundIconOff = document.getElementById('sound-icon-off');
 
@@ -492,6 +783,7 @@ function initGame() {
 
   btnSound.addEventListener('click', toggleSound);
   btnCrt.addEventListener('click', toggleCrt);
+  btnMatrix.addEventListener('click', toggleMatrix);
 
   // Lever mechanical pull
   leverAssembly.addEventListener('click', pullLever);
@@ -518,6 +810,26 @@ function initGame() {
 
   // Keyboard Shortcuts
   window.addEventListener('keydown', handleKeyboardInput);
+
+  // Initialize Matrix Rain
+  matrixRainInstance = new MatrixRain();
+  if (document.body.classList.contains('matrix-enabled')) {
+    matrixRainInstance.start();
+  }
+
+  // Setup dial-up first interaction triggers
+  const triggerDialup = () => {
+    if (dialupPlayed) return;
+    dialupPlayed = true;
+    runDialUpSequence();
+    
+    // Clean up first interaction listeners
+    document.removeEventListener('click', triggerDialup);
+    document.removeEventListener('keydown', triggerDialup);
+  };
+  
+  document.addEventListener('click', triggerDialup);
+  document.addEventListener('keydown', triggerDialup);
 
   console.log("🎮 Game system fully booted. Welcome to the Slop Machine!");
 }
@@ -593,8 +905,62 @@ function toggleCrt() {
   }
 }
 
+// Toggle Matrix theme
+function toggleMatrix() {
+  const isMatrix = document.body.classList.toggle('matrix-enabled');
+  synth.ensureContext();
+  synth.playClick();
+  if (isMatrix) {
+    btnMatrix.classList.add('active');
+    btnMatrix.textContent = 'MATRIX: ON';
+    if (matrixRainInstance) matrixRainInstance.start();
+  } else {
+    btnMatrix.classList.remove('active');
+    btnMatrix.textContent = 'MATRIX: OFF';
+    if (matrixRainInstance) matrixRainInstance.stop();
+  }
+}
+
+let isDialingUp = false;
+let dialupPlayed = false;
+
+// Run dial-up boot sequence
+function runDialUpSequence() {
+  isDialingUp = true;
+  btnSpin.disabled = true;
+  btnChoiceHuman.disabled = true;
+  btnChoiceSlop.disabled = true;
+  
+  // Initiate the synthetic sounds!
+  synth.playDialUpHandshake();
+  
+  // Real-time text-log sequence
+  const logs = [
+    { t: 0, msg: "ATDT 1-800-SLOP-MACHINE... CONNECTING RETRO-DOWNLINK..." },
+    { t: 1300, msg: "TRANSMITTING RETRO DTMF DIAL SIGNALS... (07005550199)" },
+    { t: 2500, msg: "ESTABLISHING CARRIER HOOK... RINGING... (WAITING FOR ANSWER)" },
+    { t: 4400, msg: "CARRIER DETECTED! 2100 Hz Answer Tone. Connecting..." },
+    { t: 5500, msg: "HANDSHAKING... V.90 56,000 BPS [Screeching Buzzes]\nNegotiating line quality and symbol rate..." },
+    { t: 7000, msg: "LINE EQUALIZATION COMPLETE. Exchanging V.42bis compression tables..." },
+    { t: 8200, msg: "CONNECTED AT 56 Kbps!\nCarrier online. Syncing Slop database..." }
+  ];
+  
+  logs.forEach(log => {
+    setTimeout(() => {
+      quoteDisplayText.innerHTML = `<span style="color: var(--color-neon-green); font-family: 'Fira Code', monospace; line-height: 1.5; white-space: pre-wrap;">${log.msg}</span>`;
+      ticketStatusCode.textContent = `STATUS: CONNECTING...`;
+    }, log.t);
+  });
+  
+  setTimeout(() => {
+    isDialingUp = false;
+    startRound();
+  }, 9500);
+}
+
 // Pull physical/virtual lever
 function pullLever() {
+  if (isDialingUp) return;
   if (gameState !== STATES.IDLE) return;
   
   synth.ensureContext();
@@ -826,6 +1192,7 @@ function rebootSystem() {
 
 // Keyboard Listeners
 function handleKeyboardInput(e) {
+  if (isDialingUp) return;
   if (gameState === STATES.IDLE) {
     if (e.code === 'Space') {
       e.preventDefault();
