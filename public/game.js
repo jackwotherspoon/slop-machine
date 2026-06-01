@@ -285,6 +285,32 @@ class ArcadeSynth {
       osc.stop(now + idx * noteDuration + 0.4);
     });
   }
+
+  playReceiptPrint() {
+    if (!soundEnabled) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    for (let i = 0; i < 4; i++) {
+      const time = now + i * 0.12;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1000 + (i * 200), time);
+      osc.frequency.linearRampToValueAtTime(1800 - (i * 100), time + 0.06);
+      
+      gain.gain.setValueAtTime(0.12, time);
+      gain.gain.exponentialRampToValueAtTime(0.01, time + 0.06);
+      
+      osc.connect(gain);
+      gain.connect(this.masterVolume);
+      
+      osc.start(time);
+      osc.stop(time + 0.06);
+    }
+  }
 }
 
 const synth = new ArcadeSynth();
@@ -480,6 +506,29 @@ function initGame() {
     synth.playClick();
     showLeaderboard();
   });
+
+  // Gourmet Slop Recipe button event listeners
+  const btnGourmetRecipe = document.getElementById('btn-gourmet-recipe');
+  const modalGourmetRecipe = document.getElementById('modal-gourmet-recipe');
+  const btnCloseRecipe = document.getElementById('btn-close-recipe');
+
+  if (btnGourmetRecipe && modalGourmetRecipe && btnCloseRecipe) {
+    btnGourmetRecipe.addEventListener('click', () => {
+      generateAndPrintGourmetRecipe();
+    });
+
+    btnCloseRecipe.addEventListener('click', () => {
+      synth.playClick();
+      modalGourmetRecipe.classList.add('hidden');
+    });
+
+    modalGourmetRecipe.addEventListener('click', (e) => {
+      if (e.target === modalGourmetRecipe) {
+        synth.playClick();
+        modalGourmetRecipe.classList.add('hidden');
+      }
+    });
+  }
   btnCloseLeaderboard.addEventListener('click', () => {
     synth.playClick();
     modalLeaderboard.classList.add('hidden');
@@ -940,3 +989,109 @@ function escapeHtml(unsafe) {
 
 // --- Initialize App ---
 window.addEventListener('DOMContentLoaded', initGame);
+
+
+// --- Gourmet Slop Recipe Generator Logic ---
+
+const GOURMET_RECIPES = {
+  ADJECTIVES: [
+    "Deep-fried", "Braise-compiled", "NPM-installed", "Dockerized", "De-allocated",
+    "Synergized", "Overclocked", "Garbage-collected", "Cloud-native", "Hot-reloaded",
+    "Multi-threaded", "Hyper-converged", "Sub-atomic", "Kubernetes-orchestrated",
+    "Decentralized", "Tokenized", "Asynchronous", "Load-balanced", "Pre-rendered"
+  ],
+  HARDWARE_ITEMS: [
+    "CPU socket", "PCIe slot", "mainframe capacitor", "motherboard chipset",
+    "thermal paste reservoir", "GPU heatsink", "SATA cable", "power supply unit coil",
+    "solid state drive gate", "fiber optic transceiver", "RAM slot", "cooling fan blade",
+    "cryptographic co-processor", "silicon wafer", "ethernet terminator"
+  ],
+  SAUCES_GLAZES: [
+    "synergy syrup", "paradigm-shift glaze", "Kubernetes ketchup", "Rust borrow-checker compote",
+    "segmentation fault reduction", "memory leak gravy", "COBOL legacy glaze",
+    "ChatGPT-hallucinated reduction", "Web3 ether infusion", "TypeScript union-type sauce",
+    "asynchronous callback honey", "git-merge marinade"
+  ],
+  TOPPINGS: [
+    "paradigm-shift sprinkles", "JSON parsing errors", "merge-conflict flakes",
+    "infinite-loop chunks", "microservice croutons", "legacy code dust", "AI slop seasoning",
+    "crypto bubble crumbles", "agile sprint zest", "disruption chips",
+    "quantum decoherence sprinkles", "npm audit vulnerabilities"
+  ],
+  SIDES: [
+    "Docker Container Slaw", "VM Memory Leak Pudding", "AWS Cloud Cost Fries",
+    "Legacy mainframe cobwebs", "NullPointerException wafers", "Git rebase force-push pickling",
+    "StackOverflow copy-paste crunchies", "Daily Standup scrum crisps"
+  ],
+  CHEF_INSTRUCTIONS: [
+    "Gently braise the mainframe capacitors in synergy syrup. Serve piping hot over virtual machine memory leaks.",
+    "Whisk NPM-installed PCIe slot together with TypeScript union-type sauce until standard error outputs bubble.",
+    "Stir-fry overclocked silicon wafers under high load. Drizzle with segment-fault reduction before thread termination.",
+    "Slow-cook Docker container slaw in Web3 ether infusion. Ensure all environment variables are highly seasoned.",
+    "Deep-fry the RAM slots at 4.2GHz until gold pins are crispy. Garnish with merge-conflict flakes and serve immediately.",
+    "Bake legacy COBOL structures at critical temperatures. Dust with quantum decoherence sprinkles to confuse downstream consumers.",
+    "Toss the thermal paste reservoir and agile sprint zest in a large skillet. Deglaze with asynchronous callback honey."
+  ]
+};
+
+function generateAndPrintGourmetRecipe() {
+  // Ensure we can play audio
+  synth.ensureContext();
+  
+  // Trigger receipt printing audio sweep
+  if (typeof synth.playReceiptPrint === 'function') {
+    synth.playReceiptPrint();
+  } else {
+    synth.playClick();
+  }
+
+  // Get random elements
+  const selectRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  
+  const adj = selectRandom(GOURMET_RECIPES.ADJECTIVES);
+  const hardware = selectRandom(GOURMET_RECIPES.HARDWARE_ITEMS);
+  const sauce = selectRandom(GOURMET_RECIPES.SAUCES_GLAZES);
+  const topping = selectRandom(GOURMET_RECIPES.TOPPINGS);
+  const side = selectRandom(GOURMET_RECIPES.SIDES);
+  const instruction = selectRandom(GOURMET_RECIPES.CHEF_INSTRUCTIONS);
+
+  // Capitalize first letter helper
+  const capitalize = (str) => str.charAt(0).toUpperCase() + str.slice(1);
+
+  // Populate receipt DOM elements
+  const dishName = `${capitalize(adj)} ${capitalize(hardware)}`;
+  const glazeName = capitalize(sauce);
+  const toppingName = capitalize(topping);
+  const sideName = capitalize(side);
+
+  document.getElementById('receipt-dish-name').textContent = dishName;
+  document.getElementById('receipt-glaze').textContent = glazeName;
+  document.getElementById('receipt-topping').textContent = toppingName;
+  document.getElementById('receipt-side').textContent = sideName;
+  document.getElementById('receipt-chef-instruction').textContent = `"${instruction}"`;
+
+  // Set randomized pricing
+  const subtotal = (Math.random() * 80 + 20).toFixed(2);
+  const tax = (subtotal * 0.15).toFixed(2);
+  const total = (parseFloat(subtotal) + parseFloat(tax)).toFixed(2);
+
+  document.getElementById('receipt-subtotal').textContent = `${subtotal} SLOP`;
+  document.getElementById('receipt-tax').textContent = `${tax} SLOP`;
+  document.getElementById('receipt-total').textContent = `${total} SLOP`;
+
+  // Update timestamp with current local time
+  const now = new Date();
+  const formatTime = (num) => String(num).padStart(2, '0');
+  const timestampStr = `${now.getFullYear()}-${formatTime(now.getMonth() + 1)}-${formatTime(now.getDate())} ${formatTime(now.getHours())}:${formatTime(now.getMinutes())}:${formatTime(now.getSeconds())}`;
+  document.getElementById('receipt-timestamp').textContent = `DATE: ${timestampStr}`;
+
+  // Reveal Modal
+  const modalGourmetRecipe = document.getElementById('modal-gourmet-recipe');
+  if (modalGourmetRecipe) {
+    modalGourmetRecipe.classList.remove('hidden');
+    // Trigger tiny colorful particles for chef celebration
+    if (fxEngine) {
+      fxEngine.triggerConfetti(window.innerWidth / 2, window.innerHeight / 2, ['#39ff14', '#00f0ff', '#ffffff']);
+    }
+  }
+}
