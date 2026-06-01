@@ -519,6 +519,9 @@ function initGame() {
   // Keyboard Shortcuts
   window.addEventListener('keydown', handleKeyboardInput);
 
+  // Initialize Slop Density Sensor Meter
+  initSlopDensityMeter();
+
   console.log("🎮 Game system fully booted. Welcome to the Slop Machine!");
 }
 
@@ -936,6 +939,103 @@ function escapeHtml(unsafe) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+// --- Atmospheric Micro-Slop Density Sensor Meter Logic ---
+function initSlopDensityMeter() {
+  const densityValEl = document.getElementById('slop-density-value');
+  const densityBarEl = document.getElementById('slop-density-bar');
+  const stabilityValEl = document.getElementById('slop-stability-val');
+  const alertValEl = document.getElementById('slop-alert-val');
+  const statusDotEl = document.querySelector('.sensor-status-dot');
+
+  if (!densityValEl || !densityBarEl) return;
+
+  let baseVal = 420.69; // Memes
+  let time = 0;
+
+  function update() {
+    time += 0.05 + Math.random() * 0.02; // fluctuating frequency
+    
+    // Sinusoidal components with multiple frequencies + random jitter
+    const wave1 = Math.sin(time * 0.7);
+    const wave2 = Math.cos(time * 1.5) * 0.4;
+    const wave3 = Math.sin(time * 3.1) * 0.15;
+    const noise = (Math.random() - 0.5) * 15; // Random noise
+    
+    // Combine to get fluctuation offset (-80 to +80)
+    let fluctuation = (wave1 + wave2 + wave3) * 60 + noise;
+    
+    // If the game state is spinning or streak is active, boost tension!
+    if (gameState === STATES.SPINNING) {
+      fluctuation += (Math.random() - 0.5) * 80 + Math.sin(time * 10) * 100;
+    } else if (currentStreak >= 3) {
+      // FEVER mode has ultra high slop density and instability
+      fluctuation += 200 + Math.sin(time * 5) * 80 + (Math.random() - 0.5) * 40;
+    }
+    
+    let density = Math.max(0, baseVal + fluctuation);
+    
+    // Update digital readout
+    densityValEl.textContent = density.toFixed(2);
+    
+    // Map density to percentage (0 - 1000mS mapped to 0% - 100%)
+    let percent = Math.min(100, Math.max(0, (density / 1000) * 100));
+    densityBarEl.style.width = `${percent}%`;
+    
+    // Dynamic styles based on density values
+    if (density > 700) {
+      densityValEl.style.color = 'var(--color-neon-pink)';
+      densityValEl.style.textShadow = '0 0 10px var(--color-neon-pink-glow)';
+      densityBarEl.style.background = 'linear-gradient(90deg, var(--color-neon-pink), var(--color-neon-purple))';
+      densityBarEl.style.boxShadow = '0 0 12px var(--color-neon-pink-glow)';
+      
+      alertValEl.textContent = 'CRITICAL OVERFLOW';
+      alertValEl.style.color = 'var(--color-neon-pink)';
+      alertValEl.style.textShadow = '0 0 8px var(--color-neon-pink-glow)';
+      
+      stabilityValEl.textContent = 'UNSTABLE GRID';
+      stabilityValEl.style.color = 'var(--color-neon-orange)';
+      
+      statusDotEl.classList.add('alert');
+      // Extra blinking
+      statusDotEl.style.animation = 'blink 0.15s step-end infinite';
+    } else if (density > 450) {
+      densityValEl.style.color = 'var(--color-neon-orange)';
+      densityValEl.style.textShadow = '0 0 10px var(--color-neon-orange-glow)';
+      densityBarEl.style.background = 'linear-gradient(90deg, var(--color-neon-cyan), var(--color-neon-orange))';
+      densityBarEl.style.boxShadow = '0 0 10px var(--color-neon-orange-glow)';
+      
+      alertValEl.textContent = 'ELEVATED';
+      alertValEl.style.color = 'var(--color-neon-orange)';
+      alertValEl.style.textShadow = '0 0 8px var(--color-neon-orange-glow)';
+      
+      stabilityValEl.textContent = 'FLUTTERING';
+      stabilityValEl.style.color = 'var(--color-neon-cyan)';
+      
+      statusDotEl.classList.remove('alert');
+      statusDotEl.style.animation = 'blink 0.6s step-end infinite';
+    } else {
+      densityValEl.style.color = 'var(--color-neon-green)';
+      densityValEl.style.textShadow = '0 0 10px var(--color-neon-green-glow)';
+      densityBarEl.style.background = 'linear-gradient(90deg, var(--color-neon-cyan), var(--color-neon-green))';
+      densityBarEl.style.boxShadow = '0 0 10px var(--color-neon-green-glow)';
+      
+      alertValEl.textContent = 'NOMINAL';
+      alertValEl.style.color = 'var(--color-neon-green)';
+      alertValEl.style.textShadow = '0 0 8px var(--color-neon-green-glow)';
+      
+      stabilityValEl.textContent = 'CALIBRATED';
+      stabilityValEl.style.color = 'var(--color-neon-cyan)';
+      
+      statusDotEl.classList.remove('alert');
+      statusDotEl.style.animation = 'none';
+    }
+
+    requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
 }
 
 // --- Initialize App ---

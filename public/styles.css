@@ -1195,3 +1195,128 @@ kbd {
     padding: 12px;
   }
 }
+
+/* --- Atmospheric Slop Density Widget --- */
+.slop-density-widget {
+  margin-top: 10px;
+  background: var(--color-bg-panel);
+  border: 2px solid var(--color-neon-pink);
+  border-radius: 10px;
+  padding: 12px 18px;
+  box-shadow: 0 0 15px rgba(255, 0, 127, 0.2), inset 0 0 10px rgba(255, 0, 127, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.slop-density-widget .widget-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 6px;
+}
+
+.sensor-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-neon-green);
+  box-shadow: 0 0 8px var(--color-neon-green);
+}
+
+.sensor-status-dot.alert {
+  background-color: var(--color-neon-pink);
+  box-shadow: 0 0 8px var(--color-neon-pink);
+}
+
+.slop-density-widget .widget-title {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.slop-density-widget .widget-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meter-digital-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+}
+
+.readout-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 1px;
+}
+
+.readout-value {
+  font-size: 1.8rem;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  letter-spacing: 2px;
+  min-width: 140px;
+  text-align: right;
+  transition: color 0.1s ease;
+}
+
+.readout-unit {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.5px;
+}
+
+.meter-bar-container {
+  height: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+.meter-bar-fill {
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(90deg, var(--color-neon-cyan), var(--color-neon-pink));
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+  border-radius: 6px;
+  transition: width 0.05s linear;
+}
+
+.meter-sub-stats {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.stat-indicator {
+  letter-spacing: 0.5px;
+}
+
+.neon-cyan {
+  color: var(--color-neon-cyan);
+  text-shadow: 0 0 5px rgba(0, 240, 255, 0.4);
+}
+
+.neon-orange {
+  color: var(--color-neon-orange);
+  text-shadow: 0 0 5px rgba(255, 157, 0, 0.4);
+}
+
+.neon-pink {
+  color: var(--color-neon-pink);
+  text-shadow: 0 0 5px rgba(255, 0, 127, 0.4);
+}
