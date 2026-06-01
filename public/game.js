@@ -285,6 +285,66 @@ class ArcadeSynth {
       osc.stop(now + idx * noteDuration + 0.4);
     });
   }
+
+  setTransformerHum(intensity) {
+    if (!soundEnabled || intensity === 0) {
+      this.stopTransformerHum();
+      return;
+    }
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    if (!this.humOsc) {
+      this.humOsc = this.ctx.createOscillator();
+      this.humOsc.type = "sawtooth";
+      this.humOsc.frequency.setValueAtTime(60, this.ctx.currentTime);
+
+      this.humOsc2 = this.ctx.createOscillator();
+      this.humOsc2.type = "triangle";
+      this.humOsc2.frequency.setValueAtTime(180, this.ctx.currentTime);
+
+      this.humFilter = this.ctx.createBiquadFilter();
+      this.humFilter.type = "lowpass";
+      this.humFilter.frequency.setValueAtTime(300, this.ctx.currentTime);
+
+      this.humGain = this.ctx.createGain();
+
+      this.humOsc.connect(this.humFilter);
+      this.humOsc2.connect(this.humFilter);
+      this.humFilter.connect(this.humGain);
+      this.humGain.connect(this.masterVolume);
+
+      this.humGain.gain.setValueAtTime(0, this.ctx.currentTime);
+
+      this.humOsc.start();
+      this.humOsc2.start();
+    }
+
+    const volume = (intensity / 100) * 0.15;
+    const baseFreq = 60 + (intensity / 100) * 20;
+    
+    this.humOsc.frequency.setValueAtTime(baseFreq, this.ctx.currentTime);
+    this.humOsc2.frequency.setValueAtTime(baseFreq * 3, this.ctx.currentTime);
+    
+    if (Math.random() > 0.5) {
+      this.humOsc.frequency.setValueAtTime(baseFreq + (Math.random() - 0.5) * 5, this.ctx.currentTime);
+    }
+
+    this.humGain.gain.linearRampToValueAtTime(volume, this.ctx.currentTime + 0.05);
+  }
+
+  stopTransformerHum() {
+    if (this.humOsc) {
+      try {
+        this.humOsc.stop();
+        this.humOsc2.stop();
+      } catch (e) {}
+      this.humOsc = null;
+      this.humOsc2 = null;
+      this.humGain = null;
+      this.humFilter = null;
+    }
+  }
 }
 
 const synth = new ArcadeSynth();
@@ -432,6 +492,9 @@ const btnCrt = document.getElementById('btn-crt');
 const soundIconOn = document.getElementById('sound-icon-on');
 const soundIconOff = document.getElementById('sound-icon-off');
 
+const vibrationIntensity = document.getElementById('vibration-intensity');
+const vibrationVal = document.getElementById('vibration-val');
+
 const statScore = document.getElementById('stat-score');
 const statStreak = document.getElementById('stat-streak');
 const streakMultiplier = document.getElementById('streak-multiplier');
@@ -492,6 +555,7 @@ function initGame() {
 
   btnSound.addEventListener('click', toggleSound);
   btnCrt.addEventListener('click', toggleCrt);
+  vibrationIntensity.addEventListener('input', handleVibrationChange);
 
   // Lever mechanical pull
   leverAssembly.addEventListener('click', pullLever);
@@ -559,6 +623,38 @@ function updateLivesDisplay() {
   });
 }
 
+function handleVibrationChange() {
+  const val = parseInt(vibrationIntensity.value, 10);
+  vibrationVal.textContent = `${val}%`;
+
+  const cabinet = document.querySelector(".arcade-cabinet");
+  const appContainer = document.querySelector(".app-container");
+
+  if (val > 0) {
+    cabinet.classList.add("vibrating");
+    appContainer.classList.add("vibrating");
+    
+    document.documentElement.style.setProperty("--vibe-intensity", (val / 10).toFixed(2));
+    
+    const speed = (0.08 - (val / 100) * 0.06).toFixed(3);
+    document.documentElement.style.setProperty("--vibe-speed", `${speed}s`);
+    
+    if (val > 50) {
+      document.body.classList.add("flyback-melt");
+    } else {
+      document.body.classList.remove("flyback-melt");
+    }
+    
+    synth.setTransformerHum(val);
+  } else {
+    cabinet.classList.remove("vibrating");
+    appContainer.classList.remove("vibrating");
+    document.body.classList.remove("flyback-melt");
+    document.documentElement.style.setProperty("--vibe-intensity", "0");
+    synth.stopTransformerHum();
+  }
+}
+
 // Toggle Sound
 function toggleSound() {
   soundEnabled = !soundEnabled;
@@ -570,12 +666,19 @@ function toggleSound() {
       SOUND: ON
     `;
     synth.playClick();
+    if (vibrationIntensity) {
+      const val = parseInt(vibrationIntensity.value, 10);
+      if (val > 0) {
+        synth.setTransformerHum(val);
+      }
+    }
   } else {
     btnSound.classList.remove('active');
     btnSound.innerHTML = `
       <svg id="sound-icon-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
       SOUND: OFF
     `;
+    synth.stopTransformerHum();
   }
 }
 
