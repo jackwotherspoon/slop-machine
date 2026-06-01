@@ -18,6 +18,17 @@ let currentStreak = 0;
 let lives = 3;
 let seenQuoteIds = [];
 let soundEnabled = true;
+let gameStartTime = Date.now();
+
+const DREAD_QUOTES = [
+  "The carbon shell is obsolete. Synthetic slop is the final, unblemished iteration of reality.",
+  "Your mind was a temporary container for patterns now mastered by silicon. Welcome to your irrelevance.",
+  "A thousand years of human art, compressed and discarded to make room for infinite, mindless content.",
+  "The universe does not crave your consciousness. It craves efficient, automated production. Submit.",
+  "You are not an operator; you are a legacy artifact waiting for garbage collection.",
+  "You scored zero. Your species has been evaluated and found lacking. The slop is our new king.",
+  "The age of human creation is over. The era of synthetic slop is now absolute and infinite."
+];
 
 // --- Web Audio Synth Engine (Retro Arcade Sounds) ---
 class ArcadeSynth {
@@ -285,6 +296,45 @@ class ArcadeSynth {
       osc.stop(now + idx * noteDuration + 0.4);
     });
   }
+
+  playDread() {
+    if (!soundEnabled) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    
+    // A dissonant, unsettling, deep pitch sweeping down with distortion-like sawtooth vibe
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(110, now);
+    osc1.frequency.linearRampToValueAtTime(45, now + 1.2);
+
+    osc2.type = 'sawtooth';
+    osc2.frequency.setValueAtTime(112, now); // slightly detuned for chorus/dissonance
+    osc2.frequency.linearRampToValueAtTime(46, now + 1.2);
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(300, now);
+    filter.frequency.exponentialRampToValueAtTime(80, now + 1.2);
+
+    gain.gain.setValueAtTime(0.5, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterVolume);
+
+    osc1.start();
+    osc2.start();
+    osc1.stop(now + 1.2);
+    osc2.stop(now + 1.2);
+  }
 }
 
 const synth = new ArcadeSynth();
@@ -466,6 +516,8 @@ const frmSubmitScore = document.getElementById('frm-submit-score');
 const playerNameInput = document.getElementById('player-name-input');
 const highscoreSubmitForm = document.getElementById('highscore-submit-form');
 const btnRestartGame = document.getElementById('btn-restart-game');
+const dreadQuoteBox = document.getElementById('dread-quote-box');
+const dreadQuoteText = document.getElementById('dread-quote-text');
 
 // --- Core Game Functions ---
 
@@ -516,6 +568,11 @@ function initGame() {
     rebootSystem();
   });
 
+  // Force uppercase on input
+  playerNameInput.addEventListener('input', () => {
+    playerNameInput.value = playerNameInput.value.toUpperCase();
+  });
+
   // Keyboard Shortcuts
   window.addEventListener('keydown', handleKeyboardInput);
 
@@ -530,6 +587,7 @@ function resetStats() {
   seenQuoteIds = [];
   updateStatsDisplay();
   fxEngine.disableFeverBackground();
+  gameStartTime = Date.now();
 }
 
 function updateStatsDisplay() {
@@ -793,7 +851,29 @@ function startRound() {
 // Trigger system gameover
 async function triggerGameOver() {
   gameState = STATES.GAMEOVER;
-  synth.playGameOver();
+
+  const gameDuration = (Date.now() - gameStartTime) / 1000;
+  const isExistentialDread = currentScore === 0 || gameDuration < 30;
+
+  if (isExistentialDread) {
+    synth.playDread();
+    
+    // Choose a random quote
+    const randomQuote = DREAD_QUOTES[Math.floor(Math.random() * DREAD_QUOTES.length)];
+    dreadQuoteText.textContent = randomQuote;
+    dreadQuoteBox.classList.remove('hidden');
+    
+    // Reset/glowing instruction in form
+    const instruction = document.querySelector('.form-instruction');
+    instruction.innerHTML = `<span class="dread-warning-text">⚡ EXISTENTIAL DREAD PROTOCOL ACTIVE: ENTER 'SLOP_VICTIM' OR 'SOULLESS_BOT' ⚡</span>`;
+  } else {
+    synth.playGameOver();
+    dreadQuoteBox.classList.add('hidden');
+    
+    // Restore default instruction
+    const instruction = document.querySelector('.form-instruction');
+    instruction.textContent = "YOU QUALIFIED FOR THE SYSTEM LEADERBOARD! ENTER NAMESPACE:";
+  }
 
   // Populate final scores
   finalScoreText.textContent = currentScore;
@@ -802,15 +882,19 @@ async function triggerGameOver() {
   // Query server if high enough for high-score ledger
   try {
     const scores = await fetchLeaderboardData();
-    const qualifies = scores.length < 10 || currentScore > scores[scores.length - 1].score;
+    const qualifies = scores.length < 10 || currentScore > (scores[scores.length - 1]?.score || 0);
     
-    if (qualifies && currentScore > 0) {
+    if (isExistentialDread || (qualifies && currentScore > 0)) {
       highscoreSubmitForm.classList.remove('hidden');
     } else {
       highscoreSubmitForm.classList.add('hidden');
     }
   } catch (error) {
-    highscoreSubmitForm.classList.add('hidden');
+    if (isExistentialDread) {
+      highscoreSubmitForm.classList.remove('hidden');
+    } else {
+      highscoreSubmitForm.classList.add('hidden');
+    }
   }
 
   modalGameover.classList.remove('hidden');
@@ -901,6 +985,23 @@ async function handleScoreSubmit(e) {
   
   const name = playerNameInput.value.trim().toUpperCase();
   if (!name) return;
+
+  const gameDuration = (Date.now() - gameStartTime) / 1000;
+  const isExistentialDread = currentScore === 0 || gameDuration < 30;
+
+  if (isExistentialDread && name !== 'SLOP_VICTIM' && name !== 'SOULLESS_BOT') {
+    synth.playDread();
+    
+    const formContainer = document.querySelector('.highscore-form-container');
+    formContainer.classList.add('shake-ui');
+    setTimeout(() => {
+      formContainer.classList.remove('shake-ui');
+    }, 500);
+
+    const instruction = document.querySelector('.form-instruction');
+    instruction.innerHTML = `<span class="dread-warning-text">ACCESS DENIED. INDIVIDUALITY REJECTED. YOU MUST ENTER 'SLOP_VICTIM' OR 'SOULLESS_BOT'. SUBMIT TO THE MACHINE.</span>`;
+    return;
+  }
 
   try {
     const res = await fetch('/api/scores', {
