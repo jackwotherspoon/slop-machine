@@ -1195,3 +1195,128 @@ kbd {
     padding: 12px;
   }
 }
+
+/* ==========================================================================
+   HYPE-MAN MODE STYLES & RETRO NEON ANIMATIONS
+   ========================================================================== */
+.hype-man-overlay {
+  position: fixed;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  z-index: 99999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 90%;
+  max-width: 750px;
+  opacity: 0;
+  animation: hype-enter 2.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes hype-enter {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3) rotate(-12deg);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(-50%, -50%) scale(1.15) rotate(6deg);
+    opacity: 1;
+  }
+  18% {
+    transform: translate(-50%, -50%) scale(1.0) rotate(-4deg);
+  }
+  24% {
+    transform: translate(-50%, -50%) scale(1.05) rotate(3deg);
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1.0) rotate(0deg);
+  }
+  85% {
+    transform: translate(-50%, -50%) scale(1.0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -120%) scale(0.7) rotate(-5deg);
+    opacity: 0;
+  }
+}
+
+.hype-banner {
+  background: rgba(8, 4, 18, 0.96);
+  border: 5px solid var(--color-neon-cyan);
+  border-image: linear-gradient(to right, var(--color-neon-pink), var(--color-neon-orange), var(--color-neon-cyan), var(--color-neon-green)) 1;
+  box-shadow: 
+    0 0 35px var(--color-neon-pink-glow),
+    0 0 70px var(--color-neon-cyan-glow),
+    inset 0 0 25px rgba(0, 240, 255, 0.25);
+  padding: 35px 50px;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  animation: hype-strobe 0.12s infinite alternate;
+}
+
+@keyframes hype-strobe {
+  0% {
+    box-shadow: 0 0 30px var(--color-neon-pink-glow), 0 0 60px var(--color-neon-cyan-glow);
+    border-color: var(--color-neon-pink);
+  }
+  100% {
+    box-shadow: 0 0 50px var(--color-neon-orange-glow), 0 0 90px var(--color-neon-green-glow);
+    border-color: var(--color-neon-green);
+  }
+}
+
+.hype-text {
+  font-family: var(--font-display);
+  font-size: 3.8rem;
+  font-weight: 900;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  margin: 0;
+  background: linear-gradient(90deg, #ff0055, #f3ff00, #00f0ff, #39ff14, #ff007f);
+  background-size: 400% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: hype-gradient 2s linear infinite, hype-shake 0.25s infinite;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+}
+
+@keyframes hype-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes hype-shake {
+  0% { transform: translate(0, 0) skewX(0deg); }
+  20% { transform: translate(-4px, 2px) skewX(-3deg); }
+  40% { transform: translate(4px, -2px) skewX(3deg); }
+  60% { transform: translate(-3px, -3px) skewX(-1deg); }
+  80% { transform: translate(3px, 2px) skewX(2deg); }
+  100% { transform: translate(0, 0) skewX(0deg); }
+}
+
+.hype-subtext {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 8px;
+  color: #fff;
+  margin-top: 18px;
+  text-transform: uppercase;
+  text-shadow: 
+    0 0 5px #fff,
+    0 0 18px var(--color-neon-orange),
+    0 0 35px var(--color-neon-pink);
+  animation: hype-pulse 0.35s infinite alternate;
+}
+
+@keyframes hype-pulse {
+  0% { transform: scale(0.94); opacity: 0.85; }
+  100% { transform: scale(1.06); opacity: 1; }
+}
