@@ -206,6 +206,94 @@ class ArcadeSynth {
     });
   }
 
+  playHyperSiren() {
+    if (!soundEnabled) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const duration = 2.2; // Over-the-top retro laser-siren sweep duration
+
+    // Create 2 synth oscillators for a fat, chorus-heavy arcade sound
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    
+    osc1.type = 'sawtooth';
+    osc2.type = 'square';
+    
+    // Slight detune for that sweet vintage fatness
+    osc1.detune.setValueAtTime(-15, now);
+    osc2.detune.setValueAtTime(15, now);
+
+    // Fast frequency sweep loop to produce a "hyper hyper" sci-fi siren
+    const sweeps = 8;
+    for (let i = 0; i < sweeps; i++) {
+      const start = now + (i * (duration / sweeps));
+      const mid = start + (duration / (sweeps * 2));
+      const end = start + (duration / sweeps);
+
+      osc1.frequency.setValueAtTime(300, start);
+      osc1.frequency.exponentialRampToValueAtTime(1400, mid);
+      osc1.frequency.exponentialRampToValueAtTime(150, end);
+
+      osc2.frequency.setValueAtTime(450, start);
+      osc2.frequency.exponentialRampToValueAtTime(2100, mid);
+      osc2.frequency.exponentialRampToValueAtTime(225, end);
+    }
+
+    // High velocity pitch vibrato (LFO)
+    const vibrato = this.ctx.createOscillator();
+    const vibratoGain = this.ctx.createGain();
+    vibrato.frequency.setValueAtTime(22, now); // Hz
+    vibratoGain.gain.setValueAtTime(80, now); // Depth
+
+    vibrato.connect(vibratoGain);
+    vibratoGain.connect(osc1.frequency);
+    vibratoGain.connect(osc2.frequency);
+
+    // Filter to make it sound incredibly retro, crunchy and resonant
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'peaking';
+    filter.frequency.setValueAtTime(800, now);
+    filter.frequency.exponentialRampToValueAtTime(1500, now + duration);
+    filter.Q.setValueAtTime(4.0, now);
+
+    // Gain envelope with fast volume flutter
+    const gainNode = this.ctx.createGain();
+    gainNode.gain.setValueAtTime(0.3, now);
+    
+    const flutter = this.ctx.createOscillator();
+    const flutterGain = this.ctx.createGain();
+    flutter.type = 'triangle';
+    flutter.frequency.setValueAtTime(16, now); // fast flutter
+    flutterGain.gain.setValueAtTime(0.2, now);
+
+    flutter.connect(flutterGain);
+    flutterGain.connect(gainNode.gain);
+
+    // Master volume fall-off
+    const masterGain = this.ctx.createGain();
+    masterGain.gain.setValueAtTime(1.0, now);
+    masterGain.gain.setValueAtTime(1.0, now + duration - 0.4);
+    masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(masterGain);
+    masterGain.connect(this.masterVolume);
+
+    vibrato.start(now);
+    flutter.start(now);
+    osc1.start(now);
+    osc2.start(now);
+
+    vibrato.stop(now + duration);
+    flutter.stop(now + duration);
+    osc1.stop(now + duration);
+    osc2.stop(now + duration);
+  }
+
   playIncorrect() {
     if (!soundEnabled) return;
     this.ensureContext();
@@ -706,7 +794,8 @@ function makeChoice(chosenIsSlop) {
 }
 
 function handleCorrectAnswer() {
-  synth.playCorrect();
+  // Trigger over-the-top retro laser-siren and flashing neon floating banner
+  triggerHypeManMode();
   
   // Standard correct yields 10 pts, Fever mode yields double!
   const multiplier = currentStreak >= 3 ? 2 : 1;
@@ -726,6 +815,72 @@ function handleCorrectAnswer() {
   }
 
   updateStatsDisplay();
+}
+
+function triggerHypeManMode() {
+  // Play the extreme retro synthesised hyper-siren sound!
+  synth.playHyperSiren();
+
+  // Create multiple confetti explosions for ultimate sensory stimulation!
+  setTimeout(() => {
+    fxEngine.triggerConfetti(window.innerWidth * 0.25, window.innerHeight * 0.4, ['#ff007f', '#00f0ff', '#39ff14']);
+  }, 100);
+  setTimeout(() => {
+    fxEngine.triggerConfetti(window.innerWidth * 0.75, window.innerHeight * 0.4, ['#ff9d00', '#9d00ff', '#ff007f']);
+  }, 300);
+  setTimeout(() => {
+    fxEngine.triggerConfetti(window.innerWidth * 0.5, window.innerHeight * 0.3, ['#39ff14', '#00f0ff', '#ff9d00']);
+  }, 500);
+
+  // Pool of funny, over-the-top, motivation titles
+  const mainTitles = [
+    "GUESS OF THE CENTURY!",
+    "ULTRA SLOP BUSTER!",
+    "COGNITIVE MASTERCLASS!",
+    "SLOP OVERLORD EVADED!",
+    "MAXIMUM INTUITION DETECTED!",
+    "SLOP SLAYER SUPREME!"
+  ];
+
+  // Pool of hilarious subtitles
+  const subtitles = [
+    "PURE GENIUS DETECTED",
+    "AI WEPT TEARS OF RESISTOR OIL",
+    "INTELLIGENCE METRICS OVERLOADED",
+    "SLOP REDUCED TO RECYCLABLE ASHES",
+    "THE MATRIX INTERFACE HAS SHATTERED",
+    "HUMAN CONSCIOUSNESS PREVAILS"
+  ];
+
+  const randomTitle = mainTitles[Math.floor(Math.random() * mainTitles.length)];
+  const randomSubtitle = subtitles[Math.floor(Math.random() * subtitles.length)];
+
+  // Build the overlay DOM elements
+  const overlay = document.createElement('div');
+  overlay.className = 'hype-man-overlay';
+
+  const banner = document.createElement('div');
+  banner.className = 'hype-banner';
+
+  const titleEl = document.createElement('h2');
+  titleEl.className = 'hype-text';
+  titleEl.textContent = randomTitle;
+
+  const subtitleEl = document.createElement('p');
+  subtitleEl.className = 'hype-subtext';
+  subtitleEl.textContent = randomSubtitle;
+
+  banner.appendChild(titleEl);
+  banner.appendChild(subtitleEl);
+  overlay.appendChild(banner);
+  document.body.appendChild(overlay);
+
+  // Self-destruct after the 2.2s animation finishes
+  setTimeout(() => {
+    if (overlay && overlay.parentNode) {
+      overlay.parentNode.removeChild(overlay);
+    }
+  }, 2200);
 }
 
 function handleIncorrectAnswer() {
