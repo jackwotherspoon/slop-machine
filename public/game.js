@@ -18,6 +18,7 @@ let currentStreak = 0;
 let lives = 3;
 let seenQuoteIds = [];
 let soundEnabled = true;
+let activeBananaMultiplier = 1;
 
 // --- Web Audio Synth Engine (Retro Arcade Sounds) ---
 class ArcadeSynth {
@@ -154,6 +155,29 @@ class ArcadeSynth {
     osc.start();
     lfo.stop(now + 0.8);
     osc.stop(now + 0.8);
+  }
+
+  playBananaSlip() {
+    if (!soundEnabled) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(120, now);
+    osc.frequency.exponentialRampToValueAtTime(1400, now + 0.45);
+
+    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+
+    osc.connect(gain);
+    gain.connect(this.masterVolume);
+
+    osc.start();
+    osc.stop(now + 0.45);
   }
 
   playLockTick() {
@@ -528,6 +552,7 @@ function resetStats() {
   currentStreak = 0;
   lives = 3;
   seenQuoteIds = [];
+  activeBananaMultiplier = 1;
   updateStatsDisplay();
   fxEngine.disableFeverBackground();
 }
@@ -629,35 +654,51 @@ async function startSpinning() {
   btnChoiceHuman.disabled = true;
   btnChoiceSlop.disabled = true;
 
-  // Play audio loop effect
-  synth.playSpin();
+  // 3% chance of Banana Peel Reel Mechanical Lubricant Failure
+  const isBananaSlip = Math.random() < 0.03;
 
-  try {
-    // Call our Express endpoint with exlusions to avoid repeats
-    const excludeParam = seenQuoteIds.join(',');
-    const response = await fetch(`/api/quote?exclude=${excludeParam}`);
-    if (!response.ok) {
-      throw new Error("Server communication failure.");
-    }
-    
-    currentQuote = await response.json();
-    
-    // Add current to seen list
-    seenQuoteIds.push(currentQuote.id);
-    // If all quotes seen, wipe memory to permit recycle
-    if (seenQuoteIds.length >= 30) {
-      seenQuoteIds = [currentQuote.id];
-    }
-  } catch (error) {
-    console.error("API error, falling back to local fallback data:", error);
-    // Extremely robust static fallback if server goes down
+  if (isBananaSlip) {
+    synth.playBananaSlip();
     currentQuote = {
-      id: 999,
-      text: "In the cybernetic void, we weave the telemetry of dreams using the fiber of synergetic optimization.",
-      isSlop: true,
-      attribution: "Fallback System Generator",
-      context: "Generated automatically because the backend was unreachable. Complete telemetry slop."
+      isBanana: true,
+      text: "🍌",
+      isSlop: false,
+      attribution: "CABINET HARDWARE FAULT",
+      context: "Critical mechanical failure: banana peel residue found in the slot-machine gearing."
     };
+  } else {
+    // Play audio loop effect
+    synth.playSpin();
+  }
+
+  if (!isBananaSlip) {
+    try {
+      // Call our Express endpoint with exlusions to avoid repeats
+      const excludeParam = seenQuoteIds.join(',');
+      const response = await fetch(`/api/quote?exclude=${excludeParam}`);
+      if (!response.ok) {
+        throw new Error("Server communication failure.");
+      }
+      
+      currentQuote = await response.json();
+      
+      // Add current to seen list
+      seenQuoteIds.push(currentQuote.id);
+      // If all quotes seen, wipe memory to permit recycle
+      if (seenQuoteIds.length >= 30) {
+        seenQuoteIds = [currentQuote.id];
+      }
+    } catch (error) {
+      console.error("API error, falling back to local fallback data:", error);
+      // Extremely robust static fallback if server goes down
+      currentQuote = {
+        id: 999,
+        text: "In the cybernetic void, we weave the telemetry of dreams using the fiber of synergetic optimization.",
+        isSlop: true,
+        attribution: "Fallback System Generator",
+        context: "Generated automatically because the backend was unreachable. Complete telemetry slop."
+      };
+    }
   }
 
   // Spin duration of 800ms for solid anticipation build
@@ -673,16 +714,20 @@ function stopSpinning() {
   
   synth.playLockTick();
 
-  // Print text letters instantly
-  quoteDisplayText.textContent = `"${currentQuote.text}"`;
-  ticketStatusCode.textContent = "STATUS: SECURE";
-  ticketCharCount.textContent = `LEN: ${currentQuote.text.length}`;
+  if (currentQuote && currentQuote.isBanana) {
+    handleBananaSlipLanding();
+  } else {
+    // Print text letters instantly
+    quoteDisplayText.textContent = `"${currentQuote.text}"`;
+    ticketStatusCode.textContent = "STATUS: SECURE";
+    ticketCharCount.textContent = `LEN: ${currentQuote.text.length}`;
 
-  gameState = STATES.QUESTION;
+    gameState = STATES.QUESTION;
 
-  // Enable choice options
-  btnChoiceHuman.disabled = false;
-  btnChoiceSlop.disabled = false;
+    // Enable choice options
+    btnChoiceHuman.disabled = false;
+    btnChoiceSlop.disabled = false;
+  }
 }
 
 // Make a decision: Human vs Slop
@@ -710,9 +755,14 @@ function handleCorrectAnswer() {
   
   // Standard correct yields 10 pts, Fever mode yields double!
   const multiplier = currentStreak >= 3 ? 2 : 1;
-  const pointsEarned = 10 * multiplier;
+  const pointsEarned = 10 * multiplier * activeBananaMultiplier;
   currentScore += pointsEarned;
   currentStreak++;
+
+  if (activeBananaMultiplier > 1) {
+    showBananaMultiplierToast(activeBananaMultiplier, pointsEarned);
+    activeBananaMultiplier = 1;
+  }
 
   if (currentStreak === 3) {
     synth.playFever();
@@ -730,6 +780,8 @@ function handleCorrectAnswer() {
 
 function handleIncorrectAnswer() {
   synth.playIncorrect();
+  
+  activeBananaMultiplier = 1;
   
   // Wipe streak multiplier
   currentStreak = 0;
@@ -940,3 +992,97 @@ function escapeHtml(unsafe) {
 
 // --- Initialize App ---
 window.addEventListener('DOMContentLoaded', initGame);
+
+
+/* --- Banana Peel Lubricant Gearing Slipped Mechanics --- */
+function handleBananaSlipLanding() {
+  // Show a huge centered glowing 🍌 in the quote display
+  quoteDisplayText.innerHTML = `<span class="banana-emoji-display">🍌</span>`;
+  ticketStatusCode.textContent = "STATUS: SLIPPING!";
+  ticketCharCount.textContent = "LEN: SLIP";
+  
+  // Make ticket glow yellow-gold
+  quoteTicket.classList.add('banana-glow-ticket');
+  
+  // Disable buttons completely
+  btnChoiceHuman.disabled = true;
+  btnChoiceSlop.disabled = true;
+
+  // Show warning toast
+  showBananaWarningToast();
+
+  // Special Banana Multiplier active! Set to 3x multiplier
+  activeBananaMultiplier = 3;
+  
+  // Award a funny instant mechanical bypass bonus of 25 points
+  currentScore += 25;
+  updateStatsDisplay();
+
+  // Burst some yellow/gold sparks/confetti at the center
+  setTimeout(() => {
+    fxEngine.triggerConfetti(window.innerWidth / 2, window.innerHeight / 2, ['#ffea00', '#ffd700', '#ffffff', '#eaff56']);
+  }, 300);
+
+  // Force automatic re-spin after 2.5 seconds
+  setTimeout(() => {
+    // Clean up banana glow ticket class
+    quoteTicket.classList.remove('banana-glow-ticket');
+    
+    // Automatic re-spin
+    startRound();
+    pullLever();
+  }, 2500);
+}
+
+function showBananaWarningToast() {
+  // Create the toast element dynamically
+  let toast = document.createElement('div');
+  toast.className = 'banana-toast';
+  toast.innerHTML = `
+    <span class="banana-toast-icon">🍌</span>
+    <div class="banana-toast-content">
+      <span class="banana-toast-title">REEL LUBRICANT EXPIRED</span>
+      <span class="banana-toast-desc">BANANA PEEL DETECTED! Gearing slipped. Gained +25 pts & Next spin 3X multiplier activated!</span>
+    </div>
+  `;
+  document.body.appendChild(toast);
+
+  // Trigger show transition
+  setTimeout(() => {
+    toast.classList.add('show');
+  }, 100);
+
+  // Remove toast after 3 seconds
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => {
+      toast.remove();
+    }, 500);
+  }, 3000);
+}
+
+function showBananaMultiplierToast(mult, pts) {
+  let toast = document.createElement('div');
+  toast.className = 'banana-toast';
+  toast.style.borderColor = 'var(--color-neon-green)';
+  toast.style.boxShadow = '0 0 20px rgba(57, 255, 20, 0.6), 0 10px 30px rgba(0, 0, 0, 0.7)';
+  toast.innerHTML = `
+    <span class="banana-toast-icon" style="animation: none; transform: scale(1.2);">🍌✨</span>
+    <div class="banana-toast-content">
+      <span class="banana-toast-title" style="color: var(--color-neon-green); text-shadow: 0 0 8px rgba(57, 255, 20, 0.5);">BANANA MULTIPLIER!</span>
+      <span class="banana-toast-desc">Your 3X slip multiplier turned into an amazing <strong>+${pts} points</strong>!</span>
+    </div>
+  `;
+  document.body.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add('show');
+  }, 100);
+
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => {
+      toast.remove();
+    }, 500);
+  }, 3000);
+}
