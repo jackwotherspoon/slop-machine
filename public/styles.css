@@ -1195,3 +1195,91 @@ kbd {
     padding: 12px;
   }
 }
+
+
+/* --- Banana Peel Lubricant Warning Toast --- */
+.banana-toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: rgba(25, 20, 5, 0.95);
+  border: 2px solid #ffcc00;
+  box-shadow: 
+    0 0 20px rgba(255, 204, 0, 0.6),
+    0 10px 30px rgba(0, 0, 0, 0.7);
+  border-radius: 8px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  z-index: 10000;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s;
+  pointer-events: none;
+  opacity: 0;
+  max-width: 90vw;
+  width: 450px;
+}
+
+.banana-toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.banana-toast-icon {
+  font-size: 2.2rem;
+  animation: wild-spin 1.5s linear infinite;
+  display: inline-block;
+}
+
+.banana-toast-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.banana-toast-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.9rem;
+  letter-spacing: 1.5px;
+  color: #ffcc00;
+  text-shadow: 0 0 8px rgba(255, 204, 0, 0.5);
+  animation: blink-fast 0.3s step-end infinite alternate;
+}
+
+.banana-toast-desc {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: #fff;
+  opacity: 0.9;
+  line-height: 1.4;
+}
+
+@keyframes wild-spin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes blink-fast {
+  50% { opacity: 0.5; }
+}
+
+/* Banana quote ticket adjustments */
+.banana-glow-ticket {
+  border-color: #ffcc00 !important;
+  box-shadow: 0 0 30px rgba(255, 204, 0, 0.5), inset 0 0 15px rgba(255, 204, 0, 0.1) !important;
+}
+
+.banana-emoji-display {
+  font-size: 5rem;
+  animation: banana-slide-spin 2s ease-in-out infinite alternate;
+  display: inline-block;
+  cursor: default;
+}
+
+@keyframes banana-slide-spin {
+  0% { transform: translateY(-10px) rotate(-15deg) scale(1); filter: drop-shadow(0 0 10px rgba(255,204,0,0.4)); }
+  100% { transform: translateY(10px) rotate(15deg) scale(1.1); filter: drop-shadow(0 0 25px rgba(255,204,0,0.8)); }
+}
