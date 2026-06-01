@@ -1195,3 +1195,98 @@ kbd {
     padding: 12px;
   }
 }
+
+
+/* ==========================================================================
+   VIBRATION PHYSICS & FAULTY FLYBACK TRANSFORMER SIMULATOR (SLOP ENGINE)
+   ========================================================================== */
+
+.settings-slider-container {
+  background: rgba(30, 22, 55, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.settings-slider-label {
+  display: flex;
+  justify-content: space-between;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.control-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  outline: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: border-color 0.25s;
+}
+
+.control-slider:hover {
+  border-color: var(--color-neon-pink);
+}
+
+.control-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-neon-pink);
+  box-shadow: 0 0 8px var(--color-neon-pink-glow);
+  cursor: pointer;
+  border: none;
+}
+
+.control-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-neon-pink);
+  box-shadow: 0 0 8px var(--color-neon-pink-glow);
+  cursor: pointer;
+  border: none;
+}
+
+/* Vibration Physics Engine */
+.vibrating {
+  animation: cabinet-vibrate var(--vibe-speed, 0.05s) infinite linear;
+}
+
+@keyframes cabinet-vibrate {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(calc(var(--vibe-intensity) * -1px), calc(var(--vibe-intensity) * 1px)) rotate(calc(var(--vibe-intensity) * -0.15deg)); }
+  20% { transform: translate(calc(var(--vibe-intensity) * -1.5px), calc(var(--vibe-intensity) * -1px)) rotate(calc(var(--vibe-intensity) * 0.1deg)); }
+  30% { transform: translate(calc(var(--vibe-intensity) * 1.5px), calc(var(--vibe-intensity) * 1px)) rotate(calc(var(--vibe-intensity) * -0.1deg)); }
+  40% { transform: translate(calc(var(--vibe-intensity) * 1px), calc(var(--vibe-intensity) * -1.5px)) rotate(calc(var(--vibe-intensity) * 0.15deg)); }
+  50% { transform: translate(calc(var(--vibe-intensity) * -1px), calc(var(--vibe-intensity) * 1.5px)) rotate(calc(var(--vibe-intensity) * -0.1deg)); }
+  60% { transform: translate(calc(var(--vibe-intensity) * -1.5px), calc(var(--vibe-intensity) * 1px)) rotate(calc(var(--vibe-intensity) * 0.1deg)); }
+  70% { transform: translate(calc(var(--vibe-intensity) * 1.5px), calc(var(--vibe-intensity) * -1px)) rotate(calc(var(--vibe-intensity) * -0.15deg)); }
+  85% { transform: translate(calc(var(--vibe-intensity) * -1px), calc(var(--vibe-intensity) * -1px)) rotate(calc(var(--vibe-intensity) * 0.1deg)); }
+  100% { transform: translate(calc(var(--vibe-intensity) * 1px), calc(var(--vibe-intensity) * 1px)) rotate(0deg); }
+}
+
+/* Faulty Flyback Transformer Severe Glow Distortion */
+.flyback-melt .reels-viewport {
+  animation: screen-shear 0.05s infinite alternate;
+}
+
+@keyframes screen-shear {
+  0% { transform: skewX(0.5deg) scale(1.002); filter: hue-rotate(0deg) contrast(1.1); }
+  50% { transform: skewX(-1.5deg) scale(0.998); filter: hue-rotate(15deg) contrast(1.3); }
+  100% { transform: skewX(1deg) scale(1.005); filter: hue-rotate(-10deg) contrast(1.2); }
+}
